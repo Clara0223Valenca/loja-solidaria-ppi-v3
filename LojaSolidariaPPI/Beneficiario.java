@@ -29,4 +29,9 @@ public class Beneficiario {
         this.telefone = telefone;
 
     }
+
+    @Override
+    public String toString() {
+        return nome + "," + cpf + "," + telefone;
+    }
 }
