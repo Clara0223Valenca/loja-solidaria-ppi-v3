@@ -1,11 +1,11 @@
 import java.time.LocalDate;
 
-public class Emprestimos extends Transacao {
+public class Emprestimo extends Transacao {
 
     private Beneficiario beneficiario;
     private boolean emprestado;
 
-    public Emprestimos(Beneficiario beneficiario, boolean emprestado, LocalDate data) {
+    public Emprestimo(Beneficiario beneficiario, boolean emprestado, LocalDate data) {
         super(0, data);
         this.beneficiario = beneficiario;
         this.emprestado = emprestado;

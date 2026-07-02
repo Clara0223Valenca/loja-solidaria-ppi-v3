@@ -15,7 +15,7 @@ public class DoacaoDAO implements GerenciadorArquivos {
     }
 
     @Override
-    public Doacoes converterLinha(String linha) {
+    public Doacao converterLinha(String linha) {
         String[] dados = linha.split(",");
 
         if (dados.length != 4) {
@@ -27,17 +27,17 @@ public class DoacaoDAO implements GerenciadorArquivos {
         int quantidade = Integer.parseInt(dados[2].trim());
         LocalDate dataEvento = LocalDate.parse(dados[3].trim(), formatter);
 
-        return new Doacoes(tipo, categoria, quantidade, dataEvento);
+        return new Doacao(tipo, categoria, quantidade, dataEvento);
 
     }
 
-    public List<Doacoes> lerListaEstoque() {
+    public List<Doacao> lerListaEstoque() {
 
-        List<Doacoes> lista = new ArrayList<>();
+        List<Doacao> lista = new ArrayList<>();
 
         for (String linha : lerLinhasArquivo(ARQUIVO_ESTOQUE)) {
 
-            Doacoes estoque = converterLinha(linha);
+            Doacao estoque = converterLinha(linha);
 
             if (estoque != null) {
                 lista.add(estoque);
@@ -47,7 +47,7 @@ public class DoacaoDAO implements GerenciadorArquivos {
         return lista;
     }
 
-    public void salvarRegistro(Doacoes novoRegistro) {
+    public void salvarRegistro(Doacao novoRegistro) {
 
         adicionarLinha(ARQUIVO_ESTOQUE, novoRegistro.toString());
     }

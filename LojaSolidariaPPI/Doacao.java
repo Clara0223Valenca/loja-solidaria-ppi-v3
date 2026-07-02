@@ -1,19 +1,19 @@
 import java.time.LocalDate;
 
-public class Doacoes extends Transacao {
+public class Doacao extends Transacao {
 
     private String tipo; // "ENTRADA" ou "SAIDA"
     private static String SEM_CATEGORIA = "-";
 
     // Entradas continuam sendo registradas por categoria.
-    public Doacoes(String tipo, String categoria, int quantidade, LocalDate dataEvento) {
+    public Doacao(String tipo, String categoria, int quantidade, LocalDate dataEvento) {
         super(0, dataEvento);
         this.tipo = tipo;
         adicionarPeca(new Pecas(categoria, quantidade));
     }
 
     // Saídas agora são registradas apenas pela quantidade total, sem categoria.
-    public Doacoes(String tipo, int quantidade, LocalDate dataEvento) {
+    public Doacao(String tipo, int quantidade, LocalDate dataEvento) {
         this(tipo, SEM_CATEGORIA, quantidade, dataEvento);
     }
 

@@ -17,6 +17,7 @@ public class CadastroEmprestimos {
         System.out.println("\n=== ESTOQUE DE EMPRÉSTIMOS ===");
         System.out.println("Masculino: " + emprestimos.getOrDefault("Masculino", 0));
         System.out.println("Feminino: " + emprestimos.getOrDefault("Feminino", 0));
+        System.out.println("Feminino: " + emprestimos.getOrDefault("Não especificado", 0));
     }
 
     public void adicionarQuantidadeEmprestimos(String categoria, int quantidade) {
@@ -34,12 +35,7 @@ public class CadastroEmprestimos {
         System.out.println("✓ Estoque de empréstimos atualizado!");
     }
 
-    // O cadastro do beneficiário agora é independente de qualquer empréstimo
-    // (fica só em Beneficiarios.csv, via BeneficiarioDAO). Antes, cadastrar
-    // uma pessoa criava uma linha "fantasma" em Emprestimos.csv que depois
-    // era reaproveitada/sobrescrita a cada empréstimo — isso apagava o
-    // histórico. Agora cada empréstimo é uma linha própria (ver
-    // registrarEmprestimo).
+   
     public void cadastrarPessoa(String nome, String cpf, String telefone) {
         if (verificarCadastro(cpf)) {
             System.out.println("Pessoa já possui cadastro!");
@@ -58,9 +54,7 @@ public class CadastroEmprestimos {
         return beneficiarioDAO.buscarPorCpf(cpf) != null;
     }
 
-    // Cada chamada cria uma NOVA transação de empréstimo (nova linha em
-    // Emprestimos.csv), preservando o histórico de empréstimos anteriores
-    // da mesma pessoa em vez de sobrescrever uma linha existente.
+
     public void registrarEmprestimo(String cpf, String categoria, int quantidade) {
 
         if (quantidade <= 0) {
@@ -90,7 +84,7 @@ public class CadastroEmprestimos {
 
         estoqueEmprestimos.put(categoria, estoqueAtual - quantidade);
 
-        Emprestimos novoEmprestimo = new Emprestimos(beneficiario, true, LocalDate.now());
+        Emprestimo novoEmprestimo = new Emprestimo(beneficiario, true, LocalDate.now());
         novoEmprestimo.setCategoria(categoria);
         novoEmprestimo.setQuantidade(quantidade);
 
@@ -101,7 +95,7 @@ public class CadastroEmprestimos {
     }
 
     private boolean possuiEmprestimoAtivo(String cpf) {
-        for (Emprestimos emp : emprestimoDAO.lerListaEmprestimos()) {
+        for (Emprestimo emp : emprestimoDAO.lerListaEmprestimos()) {
             if (emp.getCpf().equals(cpf) && emp.estaEmprestado()) {
                 return true;
             }
@@ -116,7 +110,7 @@ public class CadastroEmprestimos {
     public int calcularQuantidadeEmprestimosAtivos(String cpf) {
         int total = 0;
 
-        for (Emprestimos emp : emprestimoDAO.lerListaEmprestimos()) {
+        for (Emprestimo emp : emprestimoDAO.lerListaEmprestimos()) {
             if (emp.getCpf().equals(cpf) && emp.estaEmprestado()) {
                 total += emp.getQuantidade();
             }
@@ -126,13 +120,13 @@ public class CadastroEmprestimos {
     }
 
     public void listarEmprestimos() {
-        List<Emprestimos> lista = emprestimoDAO.lerListaEmprestimos();
+        List<Emprestimo> lista = emprestimoDAO.lerListaEmprestimos();
 
         System.out.println("\n === EMPRÉSTIMOS ATIVOS === ");
 
         boolean vazio = true;
 
-        for (Emprestimos emp : lista) {
+        for (Emprestimo emp : lista) {
             if (emp.estaEmprestado()) {
                 System.out.printf("Nome: %s | CPF: %s | Telefone: %s | Qtd: %d | Categoria: %s | Data: %s%n",
                         emp.getNome(), emp.getCpf(), emp.getTelefone(), emp.getQuantidade(), emp.getCategoria(),
@@ -146,12 +140,12 @@ public class CadastroEmprestimos {
     }
 
     public void registrarDevolucao(String cpf) {
-        List<Emprestimos> lista = emprestimoDAO.lerListaEmprestimos();
+        List<Emprestimo> lista = emprestimoDAO.lerListaEmprestimos();
         Map<String, Integer> estoqueEmprestimos = emprestimoDAO.lerArquivoEstoqueEmprestimos();
 
         boolean encontrado = false;
 
-        for (Emprestimos emp : lista) {
+        for (Emprestimo emp : lista) {
             if (emp.getCpf().equals(cpf) && emp.estaEmprestado()) {
                 emp.setEmprestado(false);
 
@@ -188,7 +182,7 @@ public class CadastroEmprestimos {
 
         boolean temAtivo = false;
 
-        for (Emprestimos emp : emprestimoDAO.lerListaEmprestimos()) {
+        for (Emprestimo emp : emprestimoDAO.lerListaEmprestimos()) {
             if (emp.getCpf().equals(cpf) && emp.estaEmprestado()) {
                 System.out.println("Categoria emprestada:  " + emp.getCategoria());
                 System.out.println("Quantidade emprestada:  " + emp.getQuantidade());

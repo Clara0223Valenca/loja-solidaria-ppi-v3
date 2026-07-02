@@ -46,7 +46,7 @@ public class CadastroDoacoes {
             return;
         }
 
-        Doacoes novoRegistro = new Doacoes("ENTRADA", categoria, quantidade, LocalDate.now());
+        Doacao novoRegistro = new Doacao("ENTRADA", categoria, quantidade, LocalDate.now());
 
         doacaoDAO.salvarRegistro(novoRegistro);
 
@@ -70,11 +70,11 @@ public class CadastroDoacoes {
 
         }
 
-        Doacoes novoRegistro = new Doacoes("SAIDA", quantidade, LocalDate.now());
+        Doacao novoRegistro = new Doacao("SAIDA", quantidade, LocalDate.now());
 
         doacaoDAO.salvarRegistro(novoRegistro);
 
-        System.out.printf("✓ Removidas %,d unidades de %s%n", quantidade);
+        System.out.printf("✓ Removidas %,d unidades %n", quantidade );
         System.out.println("  (Registrado como SAÍDA no sistema)");
     }
 
@@ -82,11 +82,11 @@ public class CadastroDoacoes {
 
     // mateus
     private int calcularEstoqueAtual() {
-        List<Doacoes> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.lerListaEstoque();
 
         int totalEstoque = 0;
 
-        for (Doacoes est : lista) {
+        for (Doacao est : lista) {
             if (est.getTipo().equals("ENTRADA")) {
                 totalEstoque += est.getQuantidade();
 
@@ -99,7 +99,7 @@ public class CadastroDoacoes {
     }
 
     public void gerarRelatorioMensal(int mes, int ano, String obs1, String obs2) {
-        List<Doacoes> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.lerListaEstoque();
 
         System.out.println("\n" + "=".repeat(50));
         System.out.printf("📊 RELATÓRIO MENSAL - %02d/%d%n", mes, ano);
@@ -120,7 +120,7 @@ public class CadastroDoacoes {
         int totalSaidas = 0;
         int totalAtendimentos = 0;
 
-        for (Doacoes est : lista) {
+        for (Doacao est : lista) {
             LocalDate data = est.getData();
 
             if (data.getMonthValue() == mes && data.getYear() == ano) {

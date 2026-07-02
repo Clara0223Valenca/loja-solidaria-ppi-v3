@@ -253,6 +253,7 @@ public class Menu {
         System.out.println("Escolha o categoria: ");
         System.out.println("1. Masculino");
         System.out.println("2. Feminino");
+        System.out.println("3. Não especificado");
 
         int escolha = scanner.nextInt();
         scanner.nextLine();

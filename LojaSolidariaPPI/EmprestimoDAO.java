@@ -14,12 +14,11 @@ public class EmprestimoDAO implements GerenciadorArquivos{
     public String getNomeArquivo() {
         return ARQUIVO_EMPRESTIMOS;
     }
-
-    // Cada linha de Emprestimos.csv não duplica mais nome/telefone do
-    // beneficiário: guarda só o CPF (chave) e busca os dados completos em
+    
+    // guarda só o CPF (chave) e busca os dados completos em
     // Beneficiarios.csv.
     @Override
-    public Emprestimos converterLinha(String linha) {
+    public Emprestimo converterLinha(String linha) {
         String[] i = linha.split(",");
 
         if (i.length != 5) {
@@ -38,20 +37,20 @@ public class EmprestimoDAO implements GerenciadorArquivos{
             return null; // linha órfã: beneficiário não está mais cadastrado
         }
 
-        Emprestimos emp = new Emprestimos(beneficiario, emprestado, data);
+        Emprestimo emp = new Emprestimo(beneficiario, emprestado, data);
         emp.setCategoria(categoria);
         emp.setQuantidade(quantidade);
 
         return emp;
     }
 
-    public List<Emprestimos> lerListaEmprestimos() {
+    public List<Emprestimo> lerListaEmprestimos() {
 
-        List<Emprestimos> lista = new ArrayList<>();
+        List<Emprestimo> lista = new ArrayList<>();
 
         for (String linha : lerLinhasArquivo(ARQUIVO_EMPRESTIMOS)) {
 
-            Emprestimos emp = converterLinha(linha);
+            Emprestimo emp = converterLinha(linha);
 
             if (emp != null) {
                 lista.add(emp);
@@ -62,15 +61,15 @@ public class EmprestimoDAO implements GerenciadorArquivos{
     }
 
     
-    public void registrarNovoEmprestimo(Emprestimos emp) {
+    public void registrarNovoEmprestimo(Emprestimo emp) {
         adicionarLinha(ARQUIVO_EMPRESTIMOS, emp.toString());
     }
 
     
-    public void salvarListaEmprestimos(List<Emprestimos> lista) {
+    public void salvarListaEmprestimos(List<Emprestimo> lista) {
         try (PrintWriter pw = new PrintWriter(new FileWriter(ARQUIVO_EMPRESTIMOS))) {
 
-            for (Emprestimos emp : lista) {
+            for (Emprestimo emp : lista) {
                 pw.println(emp.toString());
             }
 
@@ -104,6 +103,8 @@ public class EmprestimoDAO implements GerenciadorArquivos{
         try (PrintWriter pw = new PrintWriter(new FileWriter(ARQUIVO_ESTOQUE_EMPRESTIMOS))) {
             pw.println("Masculino," + emprestimos.getOrDefault("Masculino", 0));
             pw.println("Feminino," + emprestimos.getOrDefault("Feminino", 0));
+             pw.println("Não especificado," + emprestimos.getOrDefault("Não especificado", 0));
+            
 
         } catch (IOException e) {
             System.out.println("Erro ao salvar estoque de empréstimos: " + e.getMessage());

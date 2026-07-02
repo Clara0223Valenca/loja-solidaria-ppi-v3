@@ -22,7 +22,7 @@ public class FiltraEstatisticas {
 
     // 1. Doações recebidas e repassadas mensalmente em determinado ano
     public void doacoesMensaisNoAno(int ano) {
-        List<Doacoes> lista = doacaoDAO.lerListaEstoque();; 
+        List<Doacao> lista = doacaoDAO.lerListaEstoque();; 
 
         System.out.println("\n" + "=".repeat(55));
         System.out.printf("📊 DOAÇÕES RECEBIDAS E REPASSADAS POR MÊS — %d%n", ano);
@@ -34,7 +34,7 @@ public class FiltraEstatisticas {
         Map<Integer, Integer> entradasPorMes = new TreeMap<>();
         Map<Integer, Integer> saidasPorMes   = new TreeMap<>();
 
-        for (Doacoes est : lista) {
+        for (Doacao est : lista) {
             if (est.getData().getYear() != ano) continue;
 
             int mes = est.getData().getMonthValue();
@@ -68,11 +68,11 @@ public class FiltraEstatisticas {
     
     // 2. Doações RECEBIDAS mensalmente em ordem decrescente
     public void doacoesRecebidasDecrescente(int ano) {
-        List<Doacoes> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.lerListaEstoque();
 
         Map<Integer, Integer> entradasPorMes = new HashMap<>();
 
-        for (Doacoes est : lista) {
+        for (Doacao est : lista) {
             if (est.getData().getYear() != ano) continue;
             if (!est.getTipo().equalsIgnoreCase("ENTRADA")) continue;
 
@@ -107,11 +107,11 @@ public class FiltraEstatisticas {
     // 3. Doações REPASSADAS mensalmente em ordem decrescente
     
     public void doacoesRepassadasDecrescente(int ano) {
-        List<Doacoes> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.lerListaEstoque();
 
         Map<Integer, Integer> saidasPorMes = new HashMap<>();
 
-        for (Doacoes est : lista) {
+        for (Doacao est : lista) {
             if (est.getData().getYear() != ano) continue;
             if (!est.getTipo().equalsIgnoreCase("SAIDA")) continue;
 
@@ -145,12 +145,12 @@ public class FiltraEstatisticas {
 
     // 4. Atendimentos realizados mensalmente em um ano
     public void atendimentosMensaisNoAno(int ano) {
-        List<Doacoes> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.lerListaEstoque();
 
         // Cada registro de SAIDA = 1 atendimento (conforme lógica de gerarRelatorioMensal)
         Map<Integer, Integer> atendimentosPorMes = new TreeMap<>();
 
-        for (Doacoes est : lista) {
+        for (Doacao est : lista) {
             if (est.getData().getYear() != ano) continue;
             if (!est.getTipo().equalsIgnoreCase("SAIDA")) continue;
 
@@ -182,7 +182,7 @@ public class FiltraEstatisticas {
     // 5. Beneficiários com empréstimo ativo há mais de 10 dias
     public void emprestimosAtivosAcimaDe10Dias() {
 
-        List<Emprestimos> lista = emprestimoDAO.lerListaEmprestimos();;
+        List<Emprestimo> lista = emprestimoDAO.lerListaEmprestimos();;
 
         LocalDate hoje = LocalDate.now();
 
@@ -195,7 +195,7 @@ public class FiltraEstatisticas {
 
         boolean encontrou = false;
 
-        for (Emprestimos emp : lista) {
+        for (Emprestimo emp : lista) {
             if (!emp.estaEmprestado()) continue;
 
             long dias = java.time.temporal.ChronoUnit.DAYS.between(
