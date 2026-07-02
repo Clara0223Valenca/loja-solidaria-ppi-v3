@@ -12,17 +12,17 @@ import java.util.*;
 public class FiltraEstatisticas {
 
     
-    private CadastroDoacoes cadastroDoacoes;
-    private CadastroEmprestimos cadastroEmprestimos;
+    private DoacaoDAO doacaoDAO;
+    private EmprestimoDAO emprestimoDAO;
 
     public FiltraEstatisticas() {
-        cadastroDoacoes = new CadastroDoacoes();
-        cadastroEmprestimos = new CadastroEmprestimos();
+        doacaoDAO = new DoacaoDAO();
+        emprestimoDAO = new EmprestimoDAO();
     }
 
     // 1. Doações recebidas e repassadas mensalmente em determinado ano
     public void doacoesMensaisNoAno(int ano) {
-        List<Doacoes> lista = cadastroDoacoes.lerListaEstoque();; 
+        List<Doacoes> lista = doacaoDAO.lerListaEstoque();; 
 
         System.out.println("\n" + "=".repeat(55));
         System.out.printf("📊 DOAÇÕES RECEBIDAS E REPASSADAS POR MÊS — %d%n", ano);
@@ -68,15 +68,15 @@ public class FiltraEstatisticas {
     
     // 2. Doações RECEBIDAS mensalmente em ordem decrescente
     public void doacoesRecebidasDecrescente(int ano) {
-        List<Doacoes> lista = cadastroDoacoes.lerListaEstoque();
+        List<Doacoes> lista = doacaoDAO.lerListaEstoque();
 
         Map<Integer, Integer> entradasPorMes = new HashMap<>();
 
         for (Doacoes est : lista) {
-            if (est.getDataEvento().getYear() != ano) continue;
+            if (est.getData().getYear() != ano) continue;
             if (!est.getTipo().equalsIgnoreCase("ENTRADA")) continue;
 
-            int mes = est.getDataEvento().getMonthValue();
+            int mes = est.getData().getMonthValue();
             entradasPorMes.merge(mes, est.getQuantidade(), Integer::sum);
         }
 
@@ -107,15 +107,15 @@ public class FiltraEstatisticas {
     // 3. Doações REPASSADAS mensalmente em ordem decrescente
     
     public void doacoesRepassadasDecrescente(int ano) {
-        List<Doacoes> lista = cadastroDoacoes.lerListaEstoque();
+        List<Doacoes> lista = doacaoDAO.lerListaEstoque();
 
         Map<Integer, Integer> saidasPorMes = new HashMap<>();
 
         for (Doacoes est : lista) {
-            if (est.getDataEvento().getYear() != ano) continue;
+            if (est.getData().getYear() != ano) continue;
             if (!est.getTipo().equalsIgnoreCase("SAIDA")) continue;
 
-            int mes = est.getDataEvento().getMonthValue();
+            int mes = est.getData().getMonthValue();
             saidasPorMes.merge(mes, est.getQuantidade(), Integer::sum);
         }
 
@@ -145,16 +145,16 @@ public class FiltraEstatisticas {
 
     // 4. Atendimentos realizados mensalmente em um ano
     public void atendimentosMensaisNoAno(int ano) {
-        List<Doacoes> lista = cadastroDoacoes.lerListaEstoque();
+        List<Doacoes> lista = doacaoDAO.lerListaEstoque();
 
         // Cada registro de SAIDA = 1 atendimento (conforme lógica de gerarRelatorioMensal)
         Map<Integer, Integer> atendimentosPorMes = new TreeMap<>();
 
         for (Doacoes est : lista) {
-            if (est.getDataEvento().getYear() != ano) continue;
+            if (est.getData().getYear() != ano) continue;
             if (!est.getTipo().equalsIgnoreCase("SAIDA")) continue;
 
-            int mes = est.getDataEvento().getMonthValue();
+            int mes = est.getData().getMonthValue();
             atendimentosPorMes.merge(mes, 1, Integer::sum);
         }
 
@@ -182,7 +182,7 @@ public class FiltraEstatisticas {
     // 5. Beneficiários com empréstimo ativo há mais de 10 dias
     public void emprestimosAtivosAcimaDe10Dias() {
 
-        List<Emprestimos> lista = cadastroEmprestimos.lerListaEmprestimos();;
+        List<Emprestimos> lista = emprestimoDAO.lerListaEmprestimos();;
 
         LocalDate hoje = LocalDate.now();
 
@@ -196,10 +196,10 @@ public class FiltraEstatisticas {
         boolean encontrou = false;
 
         for (Emprestimos emp : lista) {
-            if (!emp.isEmprestado()) continue;
+            if (!emp.estaEmprestado()) continue;
 
             long dias = java.time.temporal.ChronoUnit.DAYS.between(
-                emp.getDataEmprestimo(), hoje);
+                emp.getData(), hoje);
 
             if (dias > 10) {
                 System.out.printf("%-20s | %-14s | %-12s | %d dias%n",

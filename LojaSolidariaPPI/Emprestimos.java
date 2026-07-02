@@ -1,66 +1,73 @@
 import java.time.LocalDate;
 
-public class Emprestimos extends Transacao{
-    
-   
-    private int quantidade;
-    private String categoria;
+public class Emprestimos extends Transacao {
+
+    private Beneficiario beneficiario;
     private boolean emprestado;
 
-    public Emprestimos( int quantidade, String categoria, boolean emprestado, LocalDate dataEmprestimo){
-        super(quantidade, dataEmprestimo);
-       
-        this.quantidade = quantidade;
-        this.categoria = categoria;
+    public Emprestimos(Beneficiario beneficiario, boolean emprestado, LocalDate data) {
+        super(0, data);
+        this.beneficiario = beneficiario;
         this.emprestado = emprestado;
     }
 
-    public String getNome(){
-        return nome;
+    public Beneficiario getBeneficiario() {
+        return beneficiario;
     }
 
-    public String getCpf(){
-        return cpf;
+    public boolean estaEmprestado() {
+        return emprestado;
     }
 
-    public String getTelefone(){
-        return telefone;
+    public String getNome() {
+        return beneficiario.getNome();
     }
 
-    public int getQuantidade() {
-        return quantidade;
+    public String getCpf() {
+        return beneficiario.getCpf();
+    }
+
+    public String getTelefone() {
+        return beneficiario.getTelefone();
+    }
+
+    public void setBeneficiario(Beneficiario beneficiario) {
+        this.beneficiario = beneficiario;
+    }
+
+    public void setEmprestado(boolean emprestado) {
+        this.emprestado = emprestado;
+
     }
 
     public String getCategoria() {
-        return categoria;
-
+        return getPecas().isEmpty() ? "-" : getPecas().get(0).getCategoria();
     }
 
-    public boolean isEmprestado(){
-        return emprestado;
-    }
-    
-
-    public void setQuantidade(int quantidade){
-        this.quantidade = quantidade;
-
+    public int getQuantidade() {
+        return getPecas().isEmpty() ? 0 : getPecas().get(0).getQuantidade();
     }
 
-    public void setCategoria ( String categoria){
-        this.categoria = categoria;
-
+    public void setCategoria(String categoria) {
+        garantirPeca();
+        getPecas().get(0).setCategoria(categoria);
     }
 
-    public void setEmprestado (boolean emprestado){
-        this.emprestado = emprestado;
+    public void setQuantidade(int quantidade) {
+        garantirPeca();
+        getPecas().get(0).setQuantidade(quantidade);
+    }
 
+    private void garantirPeca() {
+        if (getPecas().isEmpty()) {
+            adicionarPeca(new Pecas("-", 0));
+        }
     }
 
     @Override
-
-    public String toString(){
-        return nome + "," + cpf + "," + telefone + "," + quantidade + "," + categoria + "," + emprestado + "," + getDataFormatada();
-
+    public String toString() {
+        return getCpf() + "," + getQuantidade() + "," + getCategoria() + "," + emprestado + ","
+                + getDataFormatada();
     }
 
 }

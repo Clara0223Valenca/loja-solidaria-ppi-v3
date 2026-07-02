@@ -1,30 +1,26 @@
 public class Pecas {
 
-    private int id;
     private int quantidade;
-    private static String[] CATEGORIAS = { "Masculinos", "Femininos", "Infantil", "Calçados", "Diversos" };
+    private String categoria;
 
-    public int getId() {
-        return id;
+    public Pecas(String categoria, int quantidade) {
+        this.categoria = categoria;
+        this.quantidade = quantidade;
     }
-
+   
     public int getQuantidade() {
         return quantidade;
     }
 
-    public static String[] getCATEGORIAS() {
-        return CATEGORIAS;
+    public String getCategoria() {
+        return categoria;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-    
     public void setQuantidade(int quantidade) {
         this.quantidade = quantidade;
     }
 
-    public static void setCATEGORIAS(String[] cATEGORIAS) {
-        CATEGORIAS = cATEGORIAS;
+    public void setCategoria(String categoria) {
+        this.categoria = categoria;
     }
 }

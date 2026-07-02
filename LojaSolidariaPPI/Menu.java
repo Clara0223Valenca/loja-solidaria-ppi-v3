@@ -18,7 +18,6 @@ public class Menu {
         int opcao;
 
         do {
-            /*limparTerminal();*/
 
             System.out.println("\n=== SISTEMA LOJA SOLIDÁRIA ===");
             System.out.println("1. Estoque de doações");
@@ -62,8 +61,7 @@ public class Menu {
         int opcao;
 
         do {
-            /*limparTerminal();*/
-
+        
             System.out.println("\n=== ESTOQUE DE DOAÇÕES ===");
             System.out.println("1. Exibir quantidade total em estoque");
             System.out.println("2. Adicionar quantidade (Entrada)");
@@ -111,7 +109,6 @@ public class Menu {
         int opcao;
 
         do {
-            /*limparTerminal();*/
 
             System.out.println("\n=== MENU DE EMPRÉSTIMOS ===");
             System.out.println("1. Adicionar quantidade ao estoque");
@@ -171,7 +168,6 @@ public class Menu {
         int opcao;
 
         do {
-            /*limparTerminal();*/
 
             System.out.println("\n=== MENU DE ESTATÍSTICAS ===");
             System.out.println("1. Doações recebidas e repassadas mensalmente em determinado ano");
@@ -239,7 +235,7 @@ public class Menu {
         filtraEstatisticas.atendimentosMensaisNoAno(ano);
     }
  
-    /** Solicita e valida um ano. Retorna -1 se inválido. */
+   
     private int pedirAno() {
         System.out.print("Digite o ano: ");
         int ano = scanner.nextInt();
@@ -265,7 +261,9 @@ public class Menu {
             return "Masculino";
         } else if (escolha == 2) {
             return "Feminino";
-        } else {
+        } else if (escolha == 3) {
+            return "Não especificado";
+        }else {
             System.out.println("Categoria inválido!");
             return "";
         }
@@ -299,13 +297,7 @@ public class Menu {
         System.out.println("Telefone: ");
         String telefone = scanner.nextLine();
 
-        String categoria = escolherCategoriaEmprestimo();
-
-        if (categoria.isEmpty()) {
-            return;
-        }
-
-        emprestimos.cadastrarPessoa(nome, cpf, telefone, categoria);
+        emprestimos.cadastrarPessoa(nome, cpf, telefone);
 
     }
 
@@ -324,11 +316,17 @@ public class Menu {
         System.out.println("CPF: ");
         String cpf = scanner.nextLine();
 
+        String categoria = escolherCategoriaEmprestimo();
+
+        if (categoria.isEmpty()) {
+            return;
+        }
+
         System.out.println("Quantidade emprestada: ");
         int quantidade = scanner.nextInt();
         scanner.nextLine();
 
-        emprestimos.registrarEmprestimo(cpf, quantidade);
+        emprestimos.registrarEmprestimo(cpf, categoria, quantidade);
 
     }
 
@@ -367,28 +365,15 @@ public class Menu {
     }
 
     // REMOVE QUANTIDADE DE ESTOQUE DOAÇÕES
+    // Devido ao alto fluxo de clientes, a saída registra apenas a quantidade total retirada do estoque e não por categoria.
     private void menuRemover() {
         System.out.println("\n=== REMOVER QUANTIDADE (REGISTRAR SAÍDA ESTOQUE) ===");
-        String[] categorias = estoqueDoacoes.getCategorias();
-
-        for (int i = 0; i < categorias.length; i++) {
-            System.out.println((i + 1) + ". " + categorias[i]);
-        }
-
-        System.out.print("Digite o número da categoria: ");
-        int escolha = scanner.nextInt();
-        scanner.nextLine();
-
-        if (escolha < 1 || escolha > categorias.length) {
-            System.out.println("Opção inválida!");
-            return;
-        }
 
         System.out.print("Digite a quantidade a remover: ");
         int quantidade = scanner.nextInt();
         scanner.nextLine();
 
-        estoqueDoacoes.removerQuantidade(categorias[escolha - 1], quantidade);
+        estoqueDoacoes.removerQuantidade(quantidade);
     }
 
     private void menuRelatorio() {
@@ -421,9 +406,4 @@ public class Menu {
         estoqueDoacoes.gerarRelatorioMensal(mes, ano, obs1, obs2);
     }
 
-
-    /*public static void limparTerminal() {
-        System.out.print("\033[H\033[2J");
-        System.out.flush();
-    }*/
 }

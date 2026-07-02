@@ -1,102 +1,18 @@
-import java.io.*;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-public class CadastroEmprestimos extends GerenciadorArquivos {
+public class CadastroEmprestimos {
 
-    private static String ARQUIVO_ESTOQUE_EMPRESTIMOS = "EstoqueParaEmprestimos.csv";
-    private static String ARQUIVO_EMPRESTIMOS = "Emprestimos.csv";
+    private BeneficiarioDAO beneficiarioDAO;
+    private EmprestimoDAO emprestimoDAO;
 
-    @Override
-    protected String getNomeArquivo() {
-        return ARQUIVO_EMPRESTIMOS;
-    }
-
-    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-    private Map<String, Integer> lerArquivoEmprestimos() {
-        Map<String, Integer> emprestimos = new HashMap<>();
-
-        try (BufferedReader br = new BufferedReader(new FileReader(ARQUIVO_ESTOQUE_EMPRESTIMOS))) {
-            String linha;
-
-            while ((linha = br.readLine()) != null) {
-                String[] i = linha.split(",");
-
-                if (i.length == 2) {
-                    emprestimos.put(i[0].trim(), Integer.parseInt(i[1].trim()));
-                }
-            }
-
-        } catch (IOException e) {
-            System.out.println("Erro ao ler estoque de empréstimos: " + e.getMessage());
-        }
-
-        return emprestimos;
-    }
-
-    private void salvarArquivoEmprestimos(Map<String, Integer> emprestimos) {
-        try (PrintWriter pw = new PrintWriter(new FileWriter(ARQUIVO_ESTOQUE_EMPRESTIMOS))) {
-            pw.println("Masculino," + emprestimos.getOrDefault("Masculino", 0));
-            pw.println("Feminino," + emprestimos.getOrDefault("Feminino", 0));
-
-        } catch (IOException e) {
-            System.out.println("Erro ao salvar estoque de empréstimos: " + e.getMessage());
-        }
-    }
-
-    @Override
-    protected Emprestimos converterLinha(String linha) {
-        String[] i = linha.split(",");
-
-        if (i.length != 7) {
-            return null;
-        }
-
-        String nome = i[0].trim();
-        String cpf = i[1].trim();
-        String telefone = i[2].trim();
-        int quantidade = Integer.parseInt(i[3].trim());
-        String categoria = i[4].trim();
-        boolean emprestado = Boolean.parseBoolean(i[5].trim());
-        LocalDate dataEmprestimo = LocalDate.parse(i[6].trim(), formatter);
-
-        return new Emprestimos(nome, cpf, telefone, quantidade, categoria, emprestado, dataEmprestimo);
-    }
-
-    public void salvarListaEmprestimos(List<Emprestimos> lista) {
-        try (PrintWriter pw = new PrintWriter(new FileWriter(ARQUIVO_EMPRESTIMOS))) {
-
-            for (Emprestimos emp : lista) {
-                pw.println(emp.toString());
-            }
-
-        } catch (IOException e) {
-            System.out.println("Erro ao salvar empréstimos: " + e.getMessage());
-
-        }
-
-    }
-
-    protected List<Emprestimos> lerListaEmprestimos() {
-
-        List<Emprestimos> lista = new ArrayList<>();
-
-        for (String linha : lerLinhasArquivo(ARQUIVO_EMPRESTIMOS)) {
-
-            Emprestimos emp = converterLinha(linha);
-
-            if (emp != null) {
-                lista.add(emp);
-            }
-        }
-
-        return lista;
+    public CadastroEmprestimos() {
+        beneficiarioDAO = new BeneficiarioDAO();
+        emprestimoDAO = new EmprestimoDAO();
     }
 
     public void exibirEmprestimos() {
-        Map<String, Integer> emprestimos = lerArquivoEmprestimos();
+        Map<String, Integer> emprestimos = emprestimoDAO.lerArquivoEstoqueEmprestimos();
 
         System.out.println("\n=== ESTOQUE DE EMPRÉSTIMOS ===");
         System.out.println("Masculino: " + emprestimos.getOrDefault("Masculino", 0));
@@ -109,127 +25,134 @@ public class CadastroEmprestimos extends GerenciadorArquivos {
             return;
         }
 
-        Map<String, Integer> emprestimos = lerArquivoEmprestimos();
+        Map<String, Integer> emprestimos = emprestimoDAO.lerArquivoEstoqueEmprestimos();
 
         emprestimos.put(categoria, emprestimos.getOrDefault(categoria, 0) + quantidade);
 
-        salvarArquivoEmprestimos(emprestimos);
+        emprestimoDAO.salvarArquivoEstoqueEmprestimos(emprestimos);
 
         System.out.println("✓ Estoque de empréstimos atualizado!");
     }
 
-    public void cadastrarPessoa(String nome, String cpf, String telefone, String categoria) {
+    // O cadastro do beneficiário agora é independente de qualquer empréstimo
+    // (fica só em Beneficiarios.csv, via BeneficiarioDAO). Antes, cadastrar
+    // uma pessoa criava uma linha "fantasma" em Emprestimos.csv que depois
+    // era reaproveitada/sobrescrita a cada empréstimo — isso apagava o
+    // histórico. Agora cada empréstimo é uma linha própria (ver
+    // registrarEmprestimo).
+    public void cadastrarPessoa(String nome, String cpf, String telefone) {
         if (verificarCadastro(cpf)) {
             System.out.println("Pessoa já possui cadastro!");
             return;
         }
 
-        Emprestimos novoCadastro = new Emprestimos(nome, cpf, telefone, 0, categoria, false, LocalDate.now());
+        Beneficiario beneficiario = new Beneficiario();
+        beneficiario.setNome(nome);
+        beneficiario.setCpf(cpf);
+        beneficiario.setTelefone(telefone);
 
-        adicionarLinha(ARQUIVO_EMPRESTIMOS, novoCadastro.toString());
-
+        beneficiarioDAO.salvarBeneficiario(beneficiario);
     }
 
     public boolean verificarCadastro(String cpf) {
-        List<Emprestimos> lista = lerListaEmprestimos();
-
-        for (Emprestimos emp : lista) {
-            if (emp.getCpf().equals(cpf)) {
-                return true;
-
-            }
-        }
-
-        return false;
-
+        return beneficiarioDAO.buscarPorCpf(cpf) != null;
     }
 
-    public void registrarEmprestimo(String cpf, int quantidade) {
+    // Cada chamada cria uma NOVA transação de empréstimo (nova linha em
+    // Emprestimos.csv), preservando o histórico de empréstimos anteriores
+    // da mesma pessoa em vez de sobrescrever uma linha existente.
+    public void registrarEmprestimo(String cpf, String categoria, int quantidade) {
 
         if (quantidade <= 0) {
             System.out.println("Quantidade deve ser maior que zero!");
             return;
         }
 
-        List<Emprestimos> lista = lerListaEmprestimos();
-        Map<String, Integer> estoqueEmprestimos = lerArquivoEmprestimos();
+        Beneficiario beneficiario = beneficiarioDAO.buscarPorCpf(cpf);
 
-        boolean encontrado = false;
-        boolean realizado = false;
-
-        for (Emprestimos emp : lista) {
-            if (emp.getCpf().equals(cpf)) {
-                encontrado = true;
-
-                if (emp.isEmprestado()) {
-                    System.out.println("Pessoa já possui empréstimo ativo.");
-                    break;
-                }
-
-                String categoria = emp.getCategoria();
-                int estoqueAtual = estoqueEmprestimos.getOrDefault(categoria, 0);
-
-                if (estoqueAtual < quantidade) {
-                    System.out.println("Estoque insuficiente para a categoria: " + categoria);
-                    break;
-                }
-
-                estoqueEmprestimos.put(categoria, estoqueAtual - quantidade);
-
-                emp.setQuantidade(quantidade);
-                emp.setEmprestado(true);
-                emp.setData(LocalDate.now());
-
-                realizado = true;
-
-                System.out.println("✓ Empréstimo realizado para " + emp.getNome());
-                break;
-
-            }
-        }
-
-        if (!encontrado) {
+        if (beneficiario == null) {
             System.out.println("Cadastro não encontrado! ");
             return;
         }
 
-        if (realizado) {
-            salvarListaEmprestimos(lista);
-            salvarArquivoEmprestimos(estoqueEmprestimos);
+        if (possuiEmprestimoAtivo(cpf)) {
+            System.out.println("Pessoa já possui empréstimo ativo.");
+            return;
         }
 
+        Map<String, Integer> estoqueEmprestimos = emprestimoDAO.lerArquivoEstoqueEmprestimos();
+        int estoqueAtual = estoqueEmprestimos.getOrDefault(categoria, 0);
+
+        if (estoqueAtual < quantidade) {
+            System.out.println("Estoque insuficiente para a categoria: " + categoria);
+            return;
+        }
+
+        estoqueEmprestimos.put(categoria, estoqueAtual - quantidade);
+
+        Emprestimos novoEmprestimo = new Emprestimos(beneficiario, true, LocalDate.now());
+        novoEmprestimo.setCategoria(categoria);
+        novoEmprestimo.setQuantidade(quantidade);
+
+        emprestimoDAO.registrarNovoEmprestimo(novoEmprestimo);
+        emprestimoDAO.salvarArquivoEstoqueEmprestimos(estoqueEmprestimos);
+
+        System.out.println("✓ Empréstimo realizado para " + beneficiario.getNome());
+    }
+
+    private boolean possuiEmprestimoAtivo(String cpf) {
+        for (Emprestimos emp : emprestimoDAO.lerListaEmprestimos()) {
+            if (emp.getCpf().equals(cpf) && emp.estaEmprestado()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Soma a quantidade de peças de todos os empréstimos ATIVOS de um
+    // beneficiário. Hoje só pode existir um empréstimo ativo por vez (regra
+    // mantida em possuiEmprestimoAtivo), mas somar deixa o cálculo correto
+    // mesmo se essa regra for flexibilizada no futuro.
+    public int calcularQuantidadeEmprestimosAtivos(String cpf) {
+        int total = 0;
+
+        for (Emprestimos emp : emprestimoDAO.lerListaEmprestimos()) {
+            if (emp.getCpf().equals(cpf) && emp.estaEmprestado()) {
+                total += emp.getQuantidade();
+            }
+        }
+
+        return total;
     }
 
     public void listarEmprestimos() {
-        List<Emprestimos> lista = lerListaEmprestimos();
+        List<Emprestimos> lista = emprestimoDAO.lerListaEmprestimos();
 
         System.out.println("\n === EMPRÉSTIMOS ATIVOS === ");
 
         boolean vazio = true;
 
         for (Emprestimos emp : lista) {
-            if (emp.isEmprestado()) {
+            if (emp.estaEmprestado()) {
                 System.out.printf("Nome: %s | CPF: %s | Telefone: %s | Qtd: %d | Categoria: %s | Data: %s%n",
                         emp.getNome(), emp.getCpf(), emp.getTelefone(), emp.getQuantidade(), emp.getCategoria(),
                         emp.getDataFormatada());
                 vazio = false;
             }
-
         }
         if (vazio) {
             System.out.println("Nenhum empréstimo ativo!");
         }
-
     }
 
     public void registrarDevolucao(String cpf) {
-        List<Emprestimos> lista = lerListaEmprestimos();
-        Map<String, Integer> estoqueEmprestimos = lerArquivoEmprestimos();
+        List<Emprestimos> lista = emprestimoDAO.lerListaEmprestimos();
+        Map<String, Integer> estoqueEmprestimos = emprestimoDAO.lerArquivoEstoqueEmprestimos();
 
         boolean encontrado = false;
 
         for (Emprestimos emp : lista) {
-            if (emp.getCpf().equals(cpf) && emp.isEmprestado()) {
+            if (emp.getCpf().equals(cpf) && emp.estaEmprestado()) {
                 emp.setEmprestado(false);
 
                 estoqueEmprestimos.put(emp.getCategoria(),
@@ -239,12 +162,11 @@ public class CadastroEmprestimos extends GerenciadorArquivos {
 
                 encontrado = true;
                 break;
-
             }
         }
 
-        salvarListaEmprestimos(lista);
-        salvarArquivoEmprestimos(estoqueEmprestimos);
+        emprestimoDAO.salvarListaEmprestimos(lista);
+        emprestimoDAO.salvarArquivoEstoqueEmprestimos(estoqueEmprestimos);
 
         if (!encontrado) {
             System.out.println("CPF não encontrado ou empréstimo já devolvido!");
@@ -252,35 +174,35 @@ public class CadastroEmprestimos extends GerenciadorArquivos {
     }
 
     public void pesquisarCadastro(String cpf) {
-        List<Emprestimos> lista = lerListaEmprestimos();
+        Beneficiario beneficiario = beneficiarioDAO.buscarPorCpf(cpf);
 
-        boolean encontrado = false;
-
-        for (Emprestimos emp : lista) {
-
-            if (emp.getCpf().equals(cpf)) {
-
-                System.out.println("\n === CADASTRO ENCONTRADO === ");
-                System.out.println("Nome:  " + emp.getNome());
-                System.out.println("CPF:  " + emp.getCpf());
-                System.out.println("Telefone:  " + emp.getTelefone());
-                System.out.println("Categoria: " + emp.getCategoria());
-                System.out.println("Quantidade emprestada:  " + emp.getQuantidade());
-                System.out.println("Empréstimo ativo:  " + emp.isEmprestado());
-                System.out.println("Data:  " + emp.getDataFormatada());
-
-                encontrado = true;
-                break;
-
-            }
-
-        }
-        if (!encontrado) {
+        if (beneficiario == null) {
             System.out.println("Cadastro não encontrado!");
+            return;
         }
 
-    }
+        System.out.println("\n === CADASTRO ENCONTRADO === ");
+        System.out.println("Nome:  " + beneficiario.getNome());
+        System.out.println("CPF:  " + beneficiario.getCpf());
+        System.out.println("Telefone:  " + beneficiario.getTelefone());
 
+        boolean temAtivo = false;
+
+        for (Emprestimos emp : emprestimoDAO.lerListaEmprestimos()) {
+            if (emp.getCpf().equals(cpf) && emp.estaEmprestado()) {
+                System.out.println("Categoria emprestada:  " + emp.getCategoria());
+                System.out.println("Quantidade emprestada:  " + emp.getQuantidade());
+                System.out.println("Data do empréstimo:  " + emp.getDataFormatada());
+                temAtivo = true;
+            }
+        }
+
+        if (!temAtivo) {
+            System.out.println("Empréstimo ativo:  nenhum no momento");
+        } else {
+            System.out.println("Total de peças emprestadas (ativo): " + calcularQuantidadeEmprestimosAtivos(cpf));
+        }
+    }
     /*
      * 
      * public void excluirCadasgro (String cpf){

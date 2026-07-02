@@ -31,7 +31,7 @@ public class DoacaoDAO implements GerenciadorArquivos {
 
     }
 
-    protected List<Doacoes> lerListaEstoque() {
+    public List<Doacoes> lerListaEstoque() {
 
         List<Doacoes> lista = new ArrayList<>();
 
