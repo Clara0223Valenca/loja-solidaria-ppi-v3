@@ -8,11 +8,6 @@ public class CadastroDoacoes {
 
     private DoacaoDAO doacaoDAO;
 
-    // @Override
-    // protected String getNomeArquivo() {
-    //     return ARQUIVO_ESTOQUE;
-    // }
-
     public CadastroDoacoes() {
         doacaoDAO = new DoacaoDAO();
 
@@ -22,69 +17,6 @@ public class CadastroDoacoes {
             System.out.println(" Sistema de registros inicializado ");
         }
     }
-
-    // @Override
-    // protected Doacoes converterLinha(String linha) {
-    //     String[] dados = linha.split(",");
-
-    //     if (dados.length != 4) {
-    //         return null;
-    //     }
-
-    //     String tipo = dados[0].trim();
-    //     String categoria = dados[1].trim();
-    //     int quantidade = Integer.parseInt(dados[2].trim());
-    //     LocalDate dataEvento = LocalDate.parse(dados[3].trim(), formatter);
-
-    //     return new Doacoes(tipo, categoria, quantidade, dataEvento);
-
-    // }
-
-    // protected List<Doacoes> lerListaEstoque() {
-
-    //     List<Doacoes> lista = new ArrayList<>();
-
-    //     for (String linha : lerLinhasArquivo(ARQUIVO_ESTOQUE)) {
-
-    //         Doacoes estoque = converterLinha(linha);
-
-    //         if (estoque != null) {
-    //             lista.add(estoque);
-    //         }
-    //     }
-
-    //     return lista;
-    // }
- 
-    // /* protected List<Doacoes> lerListaEstoque() {
-    // List<Doacoes> lista = new ArrayList<>();
-
-    // try (BufferedReader br = new BufferedReader(new FileReader(ARQUIVO_ESTOQUE)))
-    // {
-    // String linha;
-
-    // while ((linha = br.readLine()) != null) {
-    // Doacoes estoque = (Doacoes) converterLinha(linha);
-
-    // if (estoque != null) {
-    // lista.add(estoque);
-    // }
-
-    // }
-
-    // } catch (IOException e) {
-    // System.out.println("Erro ao ler estoque " + e.getMessage());
-
-    // }
-
-    // return lista;
-
-    // } */
-
-    // private void salvarRegistro(Doacoes novoRegistro) {
-
-    //     adicionarLinha(ARQUIVO_ESTOQUE, novoRegistro.toString());
-    // }
 
     public String[] getCategorias() {
         return CATEGORIAS;
@@ -123,7 +55,7 @@ public class CadastroDoacoes {
 
     }
 
-    public void removerQuantidade(String categoria, int quantidade) {
+    public void removerQuantidade(int quantidade) {
 
         if (quantidade <= 0) {
             System.out.println("Quantidade deve ser maior que zero!");
@@ -138,18 +70,17 @@ public class CadastroDoacoes {
 
         }
 
-        Doacoes novoRegistro = new Doacoes("SAIDA", categoria, quantidade, LocalDate.now());
+        Doacoes novoRegistro = new Doacoes("SAIDA", quantidade, LocalDate.now());
 
         doacaoDAO.salvarRegistro(novoRegistro);
 
-        System.out.printf("✓ Removidas %,d unidades de %s%n", quantidade, categoria);
+        System.out.printf("✓ Removidas %,d unidades de %s%n", quantidade);
         System.out.println("  (Registrado como SAÍDA no sistema)");
     }
 
     
 
     // mateus
-    //revisar
     private int calcularEstoqueAtual() {
         List<Doacoes> lista = doacaoDAO.lerListaEstoque();
 
@@ -165,30 +96,7 @@ public class CadastroDoacoes {
         }
 
         return totalEstoque;
-
     }
-
-    /*
-     * private int calcularEstoqueCategoria(String categoria) {
-     * List<Estoque> lista = lerListaEstoque();
-     * 
-     * int estoqueCategoria = 0;
-     * 
-     * for (Estoque est : lista) {
-     * if (est.getCategoria().equals(categoria)) {
-     * if (est.getTipo().equals("ENTRADA")) {
-     * estoqueCategoria += est.getQuantidade();
-     * 
-     * } else if (est.getTipo().equals("SAIDA")) {
-     * estoqueCategoria -= est.getQuantidade();
-     * }
-     * }
-     * }
-     * 
-     * return estoqueCategoria;
-     * 
-     * }
-     */
 
     public void gerarRelatorioMensal(int mes, int ano, String obs1, String obs2) {
         List<Doacoes> lista = doacaoDAO.lerListaEstoque();
