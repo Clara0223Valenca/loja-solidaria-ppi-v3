@@ -1,9 +1,9 @@
-public class Pecas {
+public class Peca {
 
     private int quantidade;
     private String categoria;
 
-    public Pecas(String categoria, int quantidade) {
+    public Peca(String categoria, int quantidade) {
         this.categoria = categoria;
         this.quantidade = quantidade;
     }

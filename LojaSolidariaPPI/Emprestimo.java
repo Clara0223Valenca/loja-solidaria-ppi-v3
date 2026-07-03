@@ -60,7 +60,7 @@ public class Emprestimo extends Transacao {
 
     private void garantirPeca() {
         if (getPecas().isEmpty()) {
-            adicionarPeca(new Pecas("-", 0));
+            adicionarPeca(new Peca("-", 0));
         }
     }
 

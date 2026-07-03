@@ -1,12 +1,12 @@
 import java.time.LocalDate;
 import java.util.*;
 
-public class CadastroEmprestimos {
+public class CadastroEmprestimo {
 
     private BeneficiarioDAO beneficiarioDAO;
     private EmprestimoDAO emprestimoDAO;
 
-    public CadastroEmprestimos() {
+    public CadastroEmprestimo() {
         beneficiarioDAO = new BeneficiarioDAO();
         emprestimoDAO = new EmprestimoDAO();
     }

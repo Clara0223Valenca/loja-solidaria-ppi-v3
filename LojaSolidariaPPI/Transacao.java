@@ -7,7 +7,7 @@ public abstract class Transacao {
     
     private int id;
     private LocalDate data;
-    private List<Pecas> pecas = new ArrayList<>();
+    private List<Peca> pecas = new ArrayList<>();
 
 
     public Transacao(int id, LocalDate data){
@@ -32,15 +32,15 @@ public abstract class Transacao {
         this.data = data;
     }
 
-    public List<Pecas> getPecas() {
+    public List<Peca> getPecas() {
         return pecas;
     }
 
-    public void setPecas(List<Pecas> pecas) {
+    public void setPecas(List<Peca> pecas) {
         this.pecas = pecas;
     }
 
-    public void adicionarPeca(Pecas peca) {
+    public void adicionarPeca(Peca peca) {
         this.pecas.add(peca);
     }
 

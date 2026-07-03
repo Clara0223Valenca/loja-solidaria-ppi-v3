@@ -2,13 +2,13 @@ import java.io.*;
 import java.time.LocalDate;
 import java.util.*;
 
-public class CadastroDoacoes {
+public class CadastroDoacao {
 
     private static String[] CATEGORIAS = { "Masculinos", "Femininos", "Infantil", "Calçados", "Diversos", "Não especificado"};
 
     private DoacaoDAO doacaoDAO;
 
-    public CadastroDoacoes() {
+    public CadastroDoacao() {
         doacaoDAO = new DoacaoDAO();
 
         // Verifica se o arquivo existe

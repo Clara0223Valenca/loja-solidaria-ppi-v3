@@ -9,7 +9,7 @@ public class Doacao extends Transacao {
     public Doacao(String tipo, String categoria, int quantidade, LocalDate dataEvento) {
         super(0, dataEvento);
         this.tipo = tipo;
-        adicionarPeca(new Pecas(categoria, quantidade));
+        adicionarPeca(new Peca(categoria, quantidade));
     }
 
     // Saídas agora são registradas apenas pela quantidade total, sem categoria.

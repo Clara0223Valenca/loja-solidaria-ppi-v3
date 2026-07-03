@@ -1,14 +1,14 @@
 import java.util.Scanner;
 
 public class Menu {
-    private CadastroDoacoes estoqueDoacoes;
-    private CadastroEmprestimos emprestimos;
+    private CadastroDoacao estoqueDoacoes;
+    private CadastroEmprestimo emprestimos;
     private FiltraEstatisticas filtraEstatisticas;
     private Scanner scanner;
 
     public Menu() {
-        estoqueDoacoes = new CadastroDoacoes();
-        emprestimos = new CadastroEmprestimos();
+        estoqueDoacoes = new CadastroDoacao();
+        emprestimos = new CadastroEmprestimo();
         filtraEstatisticas = new FiltraEstatisticas();
         scanner = new Scanner(System.in);
     }
