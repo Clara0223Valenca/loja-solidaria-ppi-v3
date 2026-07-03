@@ -17,7 +17,7 @@ public class CadastroEmprestimos {
         System.out.println("\n=== ESTOQUE DE EMPRÉSTIMOS ===");
         System.out.println("Masculino: " + emprestimos.getOrDefault("Masculino", 0));
         System.out.println("Feminino: " + emprestimos.getOrDefault("Feminino", 0));
-        System.out.println("Feminino: " + emprestimos.getOrDefault("Não especificado", 0));
+        System.out.println("Não especificado: " + emprestimos.getOrDefault("Não especificado", 0));
     }
 
     public void adicionarQuantidadeEmprestimos(String categoria, int quantidade) {
