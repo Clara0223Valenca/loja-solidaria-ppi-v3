@@ -1,7 +1,7 @@
 import java.util.ArrayList;
 import java.util.List;
 
-public class BeneficiarioDAO implements GerenciadorArquivos{
+public class BeneficiarioDAO extends GerenciadorArquivos{
 
     private static final String ARQUIVO_BENEFICIARIOS = "Beneficiarios.csv";
 

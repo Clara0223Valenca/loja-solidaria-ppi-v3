@@ -2,16 +2,16 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public interface GerenciadorArquivos {
+public abstract class GerenciadorArquivos {
 
     // Cada DAO informa qual arquivo usa
-    String getNomeArquivo();
+    protected abstract String getNomeArquivo();
 
     // Cada DAO converte a linha para seu objeto
-    Object converterLinha(String linha);
+    protected abstract Object converterLinha(String linha);
 
-    // default é um método que possui uma implementação concreta dentro da própria interface e não é obrigado a implementar 
-    default void adicionarLinha(String arquivo, String conteudo) {
+
+    public void adicionarLinha(String arquivo, String conteudo) {
 
         try (PrintWriter pw = new PrintWriter(
                 new FileWriter(arquivo, true))) {
@@ -26,7 +26,7 @@ public interface GerenciadorArquivos {
     }
 
     // Método herdado por todas as filhas
-    default List<String> lerLinhasArquivo(String arquivo) {
+    public List<String> lerLinhasArquivo(String arquivo) {
 
         List<String> linhas = new ArrayList<>();
 

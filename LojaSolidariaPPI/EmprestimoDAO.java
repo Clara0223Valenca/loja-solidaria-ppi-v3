@@ -3,7 +3,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-public class EmprestimoDAO implements GerenciadorArquivos{
+public class EmprestimoDAO extends GerenciadorArquivos{
     private static final String ARQUIVO_EMPRESTIMOS = "Emprestimos.csv";
     private static final String ARQUIVO_ESTOQUE_EMPRESTIMOS = "EstoqueParaEmprestimos.csv";
 

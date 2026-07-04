@@ -3,7 +3,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DoacaoDAO implements GerenciadorArquivos {
+public class DoacaoDAO extends GerenciadorArquivos {
 
     private static final String ARQUIVO_ESTOQUE = "EstoqueDoacoes.csv";
 
