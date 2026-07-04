@@ -117,8 +117,7 @@ public class Menu {
             System.out.println("4. Exibir empréstimos ativos");
             System.out.println("5. Pesquisar cadastros");
             System.out.println("6. Devolução de empréstimo");
-            System.out.println("7. Exibir estoque de empréstimos");
-            System.out.println("8. Excluir cadastro");
+            System.out.println("7. Exibir estoque de empréstimos");;
             System.out.println("0. Voltar");
             System.out.print("Escolha uma opção: ");
 
@@ -146,8 +145,6 @@ public class Menu {
                     break;
                 case 7:
                     emprestimos.exibirEmprestimos();
-                    break;
-                case 8:
                     break;
                 case 0:
                     break;
