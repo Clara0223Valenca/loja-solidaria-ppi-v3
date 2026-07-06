@@ -256,14 +256,12 @@ java Main
 
 | Funcionalidade | v1.0 | v2.0 |
 |----------------|:---:|:---:|
-| Controle de estoque | ✅ | ✅ |
-| Registro de doações | ✅ | ✅ |
+| Controle de estoque de doações| ✅ | ✅ |
 | Relatórios mensais | ✅ | ✅ |
 | Persistência em CSV | ✅ | ✅ |
 | Cadastro de beneficiários (p/ empréstimos) | ❌ | ✅ |
 | Controle de estoque para empréstimos | ❌ | ✅ |
 | Empréstimos | ❌ | ✅ |
-| Baixa de empréstimos | ❌ | ✅ |
 | Estatísticas | ❌ | ✅ |
 | Login | ✅ | ✅ |
 | Arquitetura DAO | ❌ | ✅ |
