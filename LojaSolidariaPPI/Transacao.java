@@ -5,27 +5,17 @@ import java.util.List;
 
 public abstract class Transacao {
     
-    private int id;
     private LocalDate data;
     private List<Peca> pecas = new ArrayList<>();
 
 
-    public Transacao(int id, LocalDate data){
-        this.id = id;
+    public Transacao( LocalDate data){
         this.data = data;
 
     }
 
-    public int getId() {
-        return id;
-    }
-
     public LocalDate getData() {
         return data;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public void setData(LocalDate data) {

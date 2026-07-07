@@ -7,7 +7,7 @@ public class Doacao extends Transacao {
 
     // Entradas continuam sendo registradas por categoria.
     public Doacao(String tipo, String categoria, int quantidade, LocalDate dataEvento) {
-        super(0, dataEvento);
+        super(dataEvento);
         this.tipo = tipo;
         adicionarPeca(new Peca(categoria, quantidade));
     }

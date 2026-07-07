@@ -6,7 +6,7 @@ public class Emprestimo extends Transacao {
     private boolean emprestado;
 
     public Emprestimo(Beneficiario beneficiario, boolean emprestado, LocalDate data) {
-        super(0, data);
+        super(data);
         this.beneficiario = beneficiario;
         this.emprestado = emprestado;
     }
