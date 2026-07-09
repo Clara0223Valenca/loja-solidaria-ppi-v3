@@ -22,7 +22,7 @@ public class FiltraEstatisticas {
 
     // 1. Doações recebidas e repassadas mensalmente em determinado ano
     public void doacoesMensaisNoAno(int ano) {
-        List<Doacao> lista = doacaoDAO.lerListaEstoque();; 
+        List<Doacao> lista = doacaoDAO.lerListaEstoque();
 
         System.out.println("\n" + "=".repeat(55));
         System.out.printf("📊 DOAÇÕES RECEBIDAS E REPASSADAS POR MÊS — %d%n", ano);
@@ -50,7 +50,7 @@ public class FiltraEstatisticas {
             "Jan","Fev","Mar","Abr","Mai","Jun",
             "Jul","Ago","Set","Out","Nov","Dez"
         };
-
+        //acumuladores para calcular o total anual 
         int totalEntradas = 0, totalSaidas = 0;
 
         for (int mes = 1; mes <= 12; mes++) {
