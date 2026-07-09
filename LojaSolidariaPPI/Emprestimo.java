@@ -41,7 +41,7 @@ public class Emprestimo extends Transacao {
     }
 
     public String getCategoria() {
-        return getPecas().isEmpty() ? "-" : getPecas().get(0).getCategoria();
+        return getPecas().isEmpty() ? "-" : getPecas().get(0).getCategoria(); //Ternário
     }
 
     public int getQuantidade() {
@@ -58,6 +58,7 @@ public class Emprestimo extends Transacao {
         getPecas().get(0).setQuantidade(quantidade);
     }
 
+    //Testa se a lista de peças está vazia, se estiver cria uma "peça padrão" e depois o set altera
     private void garantirPeca() {
         if (getPecas().isEmpty()) {
             adicionarPeca(new Peca("-", 0));
