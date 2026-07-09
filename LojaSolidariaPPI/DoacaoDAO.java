@@ -2,7 +2,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-
+// DAO(  DATA ACESS OBJECT)
 public class DoacaoDAO extends GerenciadorArquivos {
 
     private static final String ARQUIVO_ESTOQUE = "EstoqueDoacoes.csv";
@@ -30,7 +30,7 @@ public class DoacaoDAO extends GerenciadorArquivos {
         return new Doacao(tipo, categoria, quantidade, dataEvento);
 
     }
-
+    // lê infos salvas no arquivo de texto e transforma em uma lista de objetos
     public List<Doacao> lerListaEstoque() {
 
         List<Doacao> lista = new ArrayList<>();
@@ -46,7 +46,7 @@ public class DoacaoDAO extends GerenciadorArquivos {
 
         return lista;
     }
-
+    // grava toda nova doação
     public void salvarRegistro(Doacao novoRegistro) {
 
         adicionarLinha(ARQUIVO_ESTOQUE, novoRegistro.toString());
