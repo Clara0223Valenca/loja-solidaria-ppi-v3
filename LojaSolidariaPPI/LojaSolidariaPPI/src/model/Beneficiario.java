@@ -1,4 +1,4 @@
-package LojaSolidariaPPI.src.model;
+package model;
 public class Beneficiario {
     private  int id;
     private String nome;

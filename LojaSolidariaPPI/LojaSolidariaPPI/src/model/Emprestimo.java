@@ -1,4 +1,4 @@
-package LojaSolidariaPPI.src.model;
+package model;
 import java.time.LocalDate;
 
 public class Emprestimo extends Transacao {

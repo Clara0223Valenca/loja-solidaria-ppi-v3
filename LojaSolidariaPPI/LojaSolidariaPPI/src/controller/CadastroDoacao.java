@@ -1,24 +1,29 @@
-package LojaSolidariaPPI.src.controller;
+package controller;
+
 import java.io.*;
 import java.time.LocalDate;
 import java.util.*;
 
-import LojaSolidariaPPI.src.model.Doacao;
-import LojaSolidariaPPI.src.model.dao.DoacaoDAO;
+import model.Doacao;
+import model.dao.DoacaoDAO;
+
 public class CadastroDoacao {
 
-    private static String[] CATEGORIAS = { "Masculinos", "Femininos", "Infantil", "Calçados", "Diversos", "Não especificado"};
+    private static String[] CATEGORIAS = { "Masculinos", "Femininos", "Infantil", "Calçados", "Diversos",
+            "Não especificado" };
 
     private DoacaoDAO doacaoDAO;
 
     public CadastroDoacao() {
         doacaoDAO = new DoacaoDAO();
 
-        /* // Verifica se o arquivo existe
-        File arquivo = new File(doacaoDAO.getNomeArquivo());
-        if (!arquivo.exists()) {
-            System.out.println(" Sistema de registros inicializado ");
-        } */
+        /*
+         * // Verifica se o arquivo existe
+         * File arquivo = new File(doacaoDAO.getNomeArquivo());
+         * if (!arquivo.exists()) {
+         * System.out.println(" Sistema de registros inicializado ");
+         * }
+         */
     }
 
     public String[] getCategorias() {
@@ -48,10 +53,13 @@ public class CadastroDoacao {
             System.out.println("Quantidade deve ser maior que zero!");
             return;
         }
+        if (!Arrays.asList(CATEGORIAS).contains(categoria)) {
+            throw new IllegalArgumentException("Selecione uma categoria válida para a entrada.");
+        }
 
         Doacao novoRegistro = new Doacao("ENTRADA", categoria, quantidade, LocalDate.now());
 
-        doacaoDAO.salvarRegistro(novoRegistro);
+        doacaoDAO.salvar(novoRegistro);
 
         System.out.println(" (Registrado como ENTRADA no sistema");
         System.out.printf("✓ Adicionadas %,d unidades de %s%n ", quantidade, categoria);
@@ -75,17 +83,15 @@ public class CadastroDoacao {
 
         Doacao novoRegistro = new Doacao("SAIDA", quantidade, LocalDate.now());
 
-        doacaoDAO.salvarRegistro(novoRegistro);
+        doacaoDAO.salvar(novoRegistro);
 
-        System.out.printf("✓ Removidas %,d unidades %n", quantidade );
+        System.out.printf("✓ Removidas %,d unidades %n", quantidade);
         System.out.println("  (Registrado como SAÍDA no sistema)");
     }
 
-    
-
     // mateus
     private int calcularEstoqueAtual() {
-        List<Doacao> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.listarTodas();
 
         int totalEstoque = 0;
 
@@ -102,7 +108,7 @@ public class CadastroDoacao {
     }
 
     public void gerarRelatorioMensal(int mes, int ano, String obs1, String obs2) {
-        List<Doacao> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.listarTodas();
 
         System.out.println("\n" + "=".repeat(50));
         System.out.printf("📊 RELATÓRIO MENSAL - %02d/%d%n", mes, ano);

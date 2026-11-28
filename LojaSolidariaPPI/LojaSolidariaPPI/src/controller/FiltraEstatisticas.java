@@ -1,4 +1,4 @@
-package LojaSolidariaPPI;
+package controller;
 /*
 1. Doações recebidas e repassadas mensalmente em determinado ano.
 2. Demonstrativo mensal de doações recebidas em ordem decrescente.
@@ -9,15 +9,13 @@ package LojaSolidariaPPI;
 
 import java.time.LocalDate;
 import java.util.*;
-
-import LojaSolidariaPPI.src.model.Doacao;
-import LojaSolidariaPPI.src.model.Emprestimo;
-import LojaSolidariaPPI.src.model.dao.DoacaoDAO;
-import LojaSolidariaPPI.src.model.dao.EmprestimoDAO;
+import model.Doacao;
+import model.Emprestimo;
+import model.dao.DoacaoDAO;
+import model.dao.EmprestimoDAO;
 
 public class FiltraEstatisticas {
 
-    
     private DoacaoDAO doacaoDAO;
     private EmprestimoDAO emprestimoDAO;
 
@@ -28,7 +26,7 @@ public class FiltraEstatisticas {
 
     // 1. Doações recebidas e repassadas mensalmente em determinado ano
     public void doacoesMensaisNoAno(int ano) {
-        List<Doacao> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.listarTodas();
 
         System.out.println("\n" + "=".repeat(55));
         System.out.printf("📊 DOAÇÕES RECEBIDAS E REPASSADAS POR MÊS — %d%n", ano);
@@ -38,10 +36,11 @@ public class FiltraEstatisticas {
 
         // Acumula por mês
         Map<Integer, Integer> entradasPorMes = new TreeMap<>();
-        Map<Integer, Integer> saidasPorMes   = new TreeMap<>();
+        Map<Integer, Integer> saidasPorMes = new TreeMap<>();
 
         for (Doacao est : lista) {
-            if (est.getData().getYear() != ano) continue;
+            if (est.getData().getYear() != ano)
+                continue;
 
             int mes = est.getData().getMonthValue();
 
@@ -53,17 +52,17 @@ public class FiltraEstatisticas {
         }
 
         String[] nomesMeses = {
-            "Jan","Fev","Mar","Abr","Mai","Jun",
-            "Jul","Ago","Set","Out","Nov","Dez"
+                "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
+                "Jul", "Ago", "Set", "Out", "Nov", "Dez"
         };
-        //acumuladores para calcular o total anual 
+        // acumuladores para calcular o total anual
         int totalEntradas = 0, totalSaidas = 0;
 
         for (int mes = 1; mes <= 12; mes++) {
             int e = entradasPorMes.getOrDefault(mes, 0);
-            int s = saidasPorMes.getOrDefault(mes,   0);
+            int s = saidasPorMes.getOrDefault(mes, 0);
             totalEntradas += e;
-            totalSaidas   += s;
+            totalSaidas += s;
             System.out.printf("%-6s | %,17d | %,17d%n", nomesMeses[mes - 1], e, s);
         }
 
@@ -71,27 +70,29 @@ public class FiltraEstatisticas {
         System.out.printf("%-6s | %,17d | %,17d%n", "TOTAL", totalEntradas, totalSaidas);
         System.out.println("=".repeat(55));
     }
-    
+
     // 2. Doações RECEBIDAS mensalmente em ordem decrescente
     public void doacoesRecebidasDecrescente(int ano) {
-        List<Doacao> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.listarTodas();
 
         Map<Integer, Integer> entradasPorMes = new HashMap<>();
 
         for (Doacao est : lista) {
-            if (est.getData().getYear() != ano) continue;
-            if (!est.getTipo().equalsIgnoreCase("ENTRADA")) continue;
+            if (est.getData().getYear() != ano)
+                continue;
+            if (!est.getTipo().equalsIgnoreCase("ENTRADA"))
+                continue;
 
             int mes = est.getData().getMonthValue();
             entradasPorMes.merge(mes, est.getQuantidade(), Integer::sum);
         }
 
         List<Map.Entry<Integer, Integer>> ordenado = new ArrayList<>(entradasPorMes.entrySet());
-        ordenado.sort((a, b) -> b.getValue().compareTo(a.getValue())); 
+        ordenado.sort((a, b) -> b.getValue().compareTo(a.getValue()));
 
         String[] nomesMeses = {
-            "Janeiro","Fevereiro","Março","Abril","Maio","Junho",
-            "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"
+                "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+                "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
         };
 
         System.out.println("\n" + "=".repeat(45));
@@ -104,22 +105,24 @@ public class FiltraEstatisticas {
             int pos = 1;
             for (Map.Entry<Integer, Integer> entry : ordenado) {
                 System.out.printf("%2dº %-12s: %,d unidades%n",
-                    pos++, nomesMeses[entry.getKey() - 1], entry.getValue());
+                        pos++, nomesMeses[entry.getKey() - 1], entry.getValue());
             }
         }
         System.out.println("=".repeat(45));
     }
 
     // 3. Doações REPASSADAS mensalmente em ordem decrescente
-    
+
     public void doacoesRepassadasDecrescente(int ano) {
-        List<Doacao> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.listarTodas();
 
         Map<Integer, Integer> saidasPorMes = new HashMap<>();
 
         for (Doacao est : lista) {
-            if (est.getData().getYear() != ano) continue;
-            if (!est.getTipo().equalsIgnoreCase("SAIDA")) continue;
+            if (est.getData().getYear() != ano)
+                continue;
+            if (!est.getTipo().equalsIgnoreCase("SAIDA"))
+                continue;
 
             int mes = est.getData().getMonthValue();
             saidasPorMes.merge(mes, est.getQuantidade(), Integer::sum);
@@ -129,8 +132,8 @@ public class FiltraEstatisticas {
         ordenado.sort((a, b) -> b.getValue().compareTo(a.getValue())); // decrescente
 
         String[] nomesMeses = {
-            "Janeiro","Fevereiro","Março","Abril","Maio","Junho",
-            "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"
+                "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+                "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
         };
 
         System.out.println("\n" + "=".repeat(47));
@@ -143,7 +146,7 @@ public class FiltraEstatisticas {
             int pos = 1;
             for (Map.Entry<Integer, Integer> entry : ordenado) {
                 System.out.printf("%2dº %-12s: %,d unidades%n",
-                    pos++, nomesMeses[entry.getKey() - 1], entry.getValue());
+                        pos++, nomesMeses[entry.getKey() - 1], entry.getValue());
             }
         }
         System.out.println("=".repeat(47));
@@ -151,7 +154,7 @@ public class FiltraEstatisticas {
 
     // 4. Atendimentos realizados mensalmente em um ano
     public void atendimentosMensaisNoAno(int ano) {
-        List<Doacao> lista = doacaoDAO.lerListaEstoque();
+        List<Doacao> lista = doacaoDAO.listarTodas();
 
         // Cada registro de SAIDA = 1 atendimento (conforme lógica de gerarRelatorioMensal)
         Map<Integer, Integer> atendimentosPorMes = new TreeMap<>();
@@ -185,42 +188,8 @@ public class FiltraEstatisticas {
         System.out.println("=".repeat(40));
     }
 
-    // 5. Beneficiários com empréstimo ativo há mais de 10 dias
-    public void emprestimosAtivosAcimaDe10Dias() {
-
-        List<Emprestimo> lista = emprestimoDAO.lerListaEmprestimos();;
-
-        LocalDate hoje = LocalDate.now();
-
-        System.out.println("\n" + "=".repeat(60));
-        System.out.println("⏰ EMPRÉSTIMOS ATIVOS HÁ MAIS DE 10 DIAS");
-        System.out.println("=".repeat(60));
-        System.out.printf("%-20s | %-14s | %-12s | %s%n",
-            "NOME", "CPF", "DATA EMPR.", "DIAS");
-        System.out.println("-".repeat(60));
-
-        boolean encontrou = false;
-
-        for (Emprestimo emp : lista) {
-            if (!emp.estaEmprestado()) continue;
-
-            long dias = java.time.temporal.ChronoUnit.DAYS.between(
-                emp.getData(), hoje);
-
-            if (dias > 10) {
-                System.out.printf("%-20s | %-14s | %-12s | %d dias%n",
-                    emp.getNome(), emp.getCpf(),
-                    emp.getDataFormatada(), dias);
-                encontrou = true;
-            }
-        }
-
-        if (!encontrou) {
-            System.out.println("Nenhum empréstimo ativo há mais de 10 dias.");
-        }
-
-        System.out.println("=".repeat(60));
+    // 5. Beneficiários com empréstimo ativo há mais de 7 dias
+    public List<Emprestimo> listarEmprestimosParaAcompanhamento() {
+        return emprestimoDAO.emprestimosAcimaDe7Dias();
     }
-
 }
-

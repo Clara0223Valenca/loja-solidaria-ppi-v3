@@ -1,3 +1,4 @@
+//javac -cp mysql-connector-j-x.x.x.jar ../src/nome_da_sua_classe.java
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;

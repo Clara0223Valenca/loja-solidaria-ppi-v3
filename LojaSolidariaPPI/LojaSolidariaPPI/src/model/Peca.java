@@ -1,4 +1,4 @@
-package LojaSolidariaPPI.src.model;
+package model;
 public class Peca {
 
     private int quantidade;

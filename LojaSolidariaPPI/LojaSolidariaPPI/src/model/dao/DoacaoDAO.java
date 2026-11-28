@@ -1,4 +1,5 @@
-package LojaSolidariaPPI.src.model.dao;
+package model.dao;
+
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -6,8 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-import LojaSolidariaPPI.src.model.Doacao;
-
+import model.Doacao;
 
 public class DoacaoDAO {
 
@@ -18,7 +18,12 @@ public class DoacaoDAO {
                 PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setString(1, d.getTipo());
-            ps.setString(2, d.getCategoria());
+            if (d.getCategoria() == null) {
+                ps.setNull(2, Types.VARCHAR); // setNull-> indica qual valor gravar(NULL) // Types.VARCHAR-> informa ao
+                                              // driver qual era o tipo esperado
+            } else {
+                ps.setString(2, d.getCategoria());
+            }
             ps.setInt(3, d.getQuantidade());
             ps.setDate(4, Date.valueOf(d.getData()));
             ps.executeUpdate();
@@ -29,7 +34,7 @@ public class DoacaoDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Erro ao salvar doação: " + e.getMessage());
+            throw new IllegalStateException("Falha ao consultar ou salvar doação.", e);
         }
     }
 
@@ -46,7 +51,7 @@ public class DoacaoDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Erro ao listar doações: " + e.getMessage());
+            throw new IllegalStateException("Falha ao consultar ou salvar doação.", e);
         }
         return lista;
     }
@@ -65,18 +70,18 @@ public class DoacaoDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Erro ao calcular estoque: " + e.getMessage());
+            throw new IllegalStateException("Falha ao consultar ou salvar doação.", e);
+
         }
         return 0;
     }
 
-    public List<Object[]> relatorioMensal(int mes, int ano) {
+    /* public List<Object[]> relatorioMensal(int mes, int ano) {
         String sql = "SELECT DAY(data_evento), categoria, SUM(quantidade) AS total " +
                 "FROM doacoes " +
                 "WHERE MONTH(data_evento) = ? AND YEAR(data_evento) = ? " +
                 "GROUP BY DAY(data_evento), categoria";
 
-                
         List<Object[]> resultado = new ArrayList<>();
 
         try (Connection conn = ConexaoBanco.getConnection();
@@ -100,7 +105,7 @@ public class DoacaoDAO {
         }
         return resultado;
     }
-
+ */
     private Doacao montarDoacao(ResultSet rs) throws SQLException {
         String tipo = rs.getString("tipo");
         String categoria = rs.getString("categoria");

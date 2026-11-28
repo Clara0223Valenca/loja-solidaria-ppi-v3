@@ -1,9 +1,9 @@
-package LojaSolidariaPPI.src.model.dao;
+package model.dao;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import LojaSolidariaPPI.src.model.Beneficiario;
+import model.Beneficiario;
 
 public class BeneficiarioDAO {
 

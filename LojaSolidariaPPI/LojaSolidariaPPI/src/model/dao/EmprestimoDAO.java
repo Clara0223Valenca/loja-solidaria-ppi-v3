@@ -1,13 +1,12 @@
-package LojaSolidariaPPI.src.model.dao;
+package model.dao;
 import java.sql.*;
 import java.sql.Date;
-import java.time.LocalDate;
+/* import java.time.LocalDate; */
 /* import java.time.format.DateTimeFormatter; */
 import java.util.*;
 
-import LojaSolidariaPPI.ConexaoBanco;
-import LojaSolidariaPPI.src.model.Beneficiario;
-import LojaSolidariaPPI.src.model.Emprestimo;
+import model.Beneficiario;
+import model.Emprestimo;
 
 public class EmprestimoDAO {
      // Antes salvava o CPF solto no CSV e o converterLinha descartava linhas órfãs
@@ -140,13 +139,13 @@ public class EmprestimoDAO {
         }
     }
 
-    // Empréstimos ativos há mais de 10 dias
-    public List<Emprestimo> emprestimosAcimaDe10Dias() {
+    // Empréstimos ativos há mais de 7 dias
+    public List<Emprestimo> emprestimosAcimaDe7Dias() {
         String sql = "SELECT e.*, b.nome, b.cpf, b.telefone " +
                      "FROM emprestimos e " +
                      "JOIN beneficiarios b ON b.id = e.beneficiario_id " +
                      "WHERE e.emprestado = TRUE " +
-                     "AND DATEDIFF(CURDATE(), e.data_evento) > 10";
+                     "AND DATEDIFF(CURDATE(), e.data_evento) > 7";
 
         List<Emprestimo> lista = new ArrayList<>();
 
