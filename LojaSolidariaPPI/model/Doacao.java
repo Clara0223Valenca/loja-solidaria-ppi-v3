@@ -1,7 +1,9 @@
+package model;
 import java.time.LocalDate;
 
 public class Doacao extends Transacao {
 
+    private int id;
     private String tipo; // "ENTRADA" ou "SAIDA"
     private static String SEM_CATEGORIA = "-";
 
@@ -15,6 +17,14 @@ public class Doacao extends Transacao {
     // Saídas agora são registradas apenas pela quantidade total, sem categoria.
     public Doacao(String tipo, int quantidade, LocalDate dataEvento) {
         this(tipo, SEM_CATEGORIA, quantidade, dataEvento);
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getTipo() {

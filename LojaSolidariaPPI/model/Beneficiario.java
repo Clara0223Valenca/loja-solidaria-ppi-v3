@@ -1,8 +1,18 @@
+package model;
 public class Beneficiario {
+    private  int id;
     private String nome;
     private String cpf;
     private String telefone;
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+    
     public String getNome(){
         return nome;
     }

@@ -1,3 +1,4 @@
+package model;
 public class Peca {
 
     private int quantidade;

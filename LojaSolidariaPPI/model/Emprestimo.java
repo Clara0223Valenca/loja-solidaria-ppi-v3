@@ -1,7 +1,9 @@
+package model;
 import java.time.LocalDate;
 
 public class Emprestimo extends Transacao {
 
+    private int id;
     private Beneficiario beneficiario;
     private boolean emprestado;
 
@@ -19,6 +21,13 @@ public class Emprestimo extends Transacao {
         return emprestado;
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
     public String getNome() {
         return beneficiario.getNome();
     }

@@ -1,5 +1,11 @@
+package controller;
 import java.time.LocalDate;
 import java.util.*;
+
+import model.Beneficiario;
+import model.Emprestimo;
+import model.dao.BeneficiarioDAO;
+import model.dao.EmprestimoDAO;
 
 public class CadastroEmprestimo {
 

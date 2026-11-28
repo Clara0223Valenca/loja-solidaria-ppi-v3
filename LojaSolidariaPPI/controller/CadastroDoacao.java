@@ -1,7 +1,10 @@
+package controller;
 import java.io.*;
 import java.time.LocalDate;
 import java.util.*;
 
+import model.Doacao;
+import model.dao.DoacaoDAO;
 public class CadastroDoacao {
 
     private static String[] CATEGORIAS = { "Masculinos", "Femininos", "Infantil", "Calçados", "Diversos", "Não especificado"};
@@ -11,11 +14,11 @@ public class CadastroDoacao {
     public CadastroDoacao() {
         doacaoDAO = new DoacaoDAO();
 
-        // Verifica se o arquivo existe
+        /* // Verifica se o arquivo existe
         File arquivo = new File(doacaoDAO.getNomeArquivo());
         if (!arquivo.exists()) {
             System.out.println(" Sistema de registros inicializado ");
-        }
+        } */
     }
 
     public String[] getCategorias() {

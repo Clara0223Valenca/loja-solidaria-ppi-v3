@@ -1,4 +1,9 @@
+package view;
 import java.util.Scanner;
+
+import FiltraEstatisticas;
+import controller.CadastroDoacao;
+import controller.CadastroEmprestimo;
 
 public class Menu {
     private CadastroDoacao estoqueDoacoes;

@@ -9,6 +9,11 @@
 import java.time.LocalDate;
 import java.util.*;
 
+import model.Doacao;
+import model.Emprestimo;
+import model.dao.DoacaoDAO;
+import model.dao.EmprestimoDAO;
+
 public class FiltraEstatisticas {
 
     
