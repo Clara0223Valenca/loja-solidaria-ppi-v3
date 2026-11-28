@@ -1,13 +1,13 @@
-package model.dao;
+package LojaSolidariaPPI.src.model.dao;
 import java.sql.*;
 import java.sql.Date;
 import java.time.LocalDate;
 /* import java.time.format.DateTimeFormatter; */
 import java.util.*;
 
-import ConexaoBanco;
-import model.Beneficiario;
-import model.Emprestimo;
+import LojaSolidariaPPI.ConexaoBanco;
+import LojaSolidariaPPI.src.model.Beneficiario;
+import LojaSolidariaPPI.src.model.Emprestimo;
 
 public class EmprestimoDAO {
      // Antes salvava o CPF solto no CSV e o converterLinha descartava linhas órfãs

@@ -1,11 +1,9 @@
-package model.dao;
+package LojaSolidariaPPI.src.model.dao;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import model.Beneficiario;
-//Antes tava lendo e escrevendo no Beneficiarios.csv via GerenciadorArquivos; 
-// agora usa a query INSERT, SELECT ... WHERE cpf = ? e SELECT * direto no banco, e ganhou um listarTodos().
+import LojaSolidariaPPI.src.model.Beneficiario;
 
 public class BeneficiarioDAO {
 

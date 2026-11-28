@@ -1,3 +1,4 @@
+package LojaSolidariaPPI;
 /*
 1. Doações recebidas e repassadas mensalmente em determinado ano.
 2. Demonstrativo mensal de doações recebidas em ordem decrescente.
@@ -9,10 +10,10 @@
 import java.time.LocalDate;
 import java.util.*;
 
-import model.Doacao;
-import model.Emprestimo;
-import model.dao.DoacaoDAO;
-import model.dao.EmprestimoDAO;
+import LojaSolidariaPPI.src.model.Doacao;
+import LojaSolidariaPPI.src.model.Emprestimo;
+import LojaSolidariaPPI.src.model.dao.DoacaoDAO;
+import LojaSolidariaPPI.src.model.dao.EmprestimoDAO;
 
 public class FiltraEstatisticas {
 

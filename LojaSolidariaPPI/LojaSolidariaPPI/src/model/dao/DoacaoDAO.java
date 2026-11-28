@@ -1,4 +1,4 @@
-package model.dao;
+package LojaSolidariaPPI.src.model.dao;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -6,10 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-import model.Doacao;
-// DAO(  DATA ACESS OBJECT)
-//Antes percorria a lista em Java para calcular estoque e relatório;
-//  agora usa SUM(CASE WHEN...) e GROUP BY MONTH() pra nao ter q usar maps nem loops .
+import LojaSolidariaPPI.src.model.Doacao;
 
 
 public class DoacaoDAO {

@@ -1,10 +1,10 @@
-package controller;
+package LojaSolidariaPPI.src.controller;
 import java.io.*;
 import java.time.LocalDate;
 import java.util.*;
 
-import model.Doacao;
-import model.dao.DoacaoDAO;
+import LojaSolidariaPPI.src.model.Doacao;
+import LojaSolidariaPPI.src.model.dao.DoacaoDAO;
 public class CadastroDoacao {
 
     private static String[] CATEGORIAS = { "Masculinos", "Femininos", "Infantil", "Calçados", "Diversos", "Não especificado"};
