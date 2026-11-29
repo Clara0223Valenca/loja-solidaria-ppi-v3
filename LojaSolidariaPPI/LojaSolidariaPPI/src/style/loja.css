@@ -1,0 +1,15 @@
+.base {
+    -fx-background-color: #f3dbc3;
+    -fx-padding: 24px;
+    -fx-font-family: "Segoe UI";
+}
+
+.base .label {
+    -fx-text-fill: #54230d;
+    -fx-font-size: 16px;
+}
+
+.base .titulo {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
