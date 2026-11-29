@@ -16,20 +16,38 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.css.PseudoClass;
+import javafx.scene.layout.BorderPane;
 
 public class PainelController {
 
-    public record Sessao(int usuarioId, String nomeUsuario) {}
+    public record Sessao(int usuarioId, String nomeUsuario) {
+    }
 
-    @FXML private CabecalhoController cabecalhoController;
-    @FXML private ScrollPane inicio;
-    @FXML private VBox modulo;
-    @FXML private Label dataAtual;
-    @FXML private Label tituloModulo;
-    @FXML private Button voltarInicio;
+    @FXML
+    private CabecalhoController cabecalhoController;
+    @FXML
+    private ScrollPane inicio;
+    @FXML
+    private VBox modulo;
+    @FXML
+    private Label dataAtual;
+    @FXML
+    private Label tituloModulo;
+    @FXML
+    private Button voltarInicio;
+    @FXML
+    private BorderPane raizPainel;
 
     private Sessao sessao;
     private Runnable voltarAoLogin;
+    private static final PseudoClass AMPLO = PseudoClass.getPseudoClass("amplo");
+
+    @FXML
+    private void initialize() {
+        raizPainel.widthProperty().addListener(
+                (obs, anterior, atual) -> raizPainel.pseudoClassStateChanged(AMPLO, atual.doubleValue() >= 1600));
+    }
 
     public static void abrir(Stage janela, Sessao sessao, Runnable voltarAoLogin)
             throws IOException {
@@ -114,4 +132,5 @@ public class PainelController {
         sessao = null;
         voltarAoLogin.run();
     }
+
 }

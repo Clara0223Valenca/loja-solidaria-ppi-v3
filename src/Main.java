@@ -39,8 +39,7 @@ public class Main extends Application {
         janela.setTitle("Loja Solidária Irmã Dulce");
 
         if (bancoPronto) {
-            PainelController.abrir(janela, null,
-                    () -> mostrarBase(janela, "Sessão de teste encerrada."));
+            PainelController.abrir(janela, null, janela::close);
         } else {
             mostrarBase(janela, "Falha ao preparar o banco. Veja o console do VS Code.");
         }
