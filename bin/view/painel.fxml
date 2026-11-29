@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.PainelController"
+            styleClass="painel" stylesheets="@../style/painel.css">
+    <top>
+        <fx:include fx:id="cabecalho" source="cabecalho.fxml"/>
+    </top>
+
+    <center>
+        <StackPane>
+            <ScrollPane fx:id="inicio" fitToWidth="true"
+                        hbarPolicy="NEVER" styleClass="rolagem">
+                <VBox spacing="26" styleClass="conteudo">
+                    <HBox alignment="CENTER_LEFT" spacing="14">
+                        <VBox spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="PAINEL INICIAL" styleClass="sobretitulo"/>
+                            <Label text="Loja Solidária Irmã Dulce" wrapText="true"
+                                   styleClass="titulo-painel"/>
+                        </VBox>
+                        <Label fx:id="dataAtual" text="Data de hoje" styleClass="data"/>
+                    </HBox>
+
+                    <VBox spacing="18" styleClass="cartao">
+                        <VBox spacing="4">
+                            <Label text="Ações rápidas" styleClass="titulo-secao"/>
+                            <Label text="Escolha uma tarefa para começar" styleClass="descricao"/>
+                        </VBox>
+
+                        <GridPane hgap="16" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+
+                            <Button onAction="#registrarEntrada" maxWidth="Infinity"
+                                    styleClass="atalho"
+                                    accessibleText="Registrar entrada. Adicionar doação ao estoque">
+                                <graphic>
+                                    <HBox alignment="CENTER_LEFT" spacing="14">
+                                        <Label text="+" styleClass="simbolo"/>
+                                        <VBox spacing="3">
+                                            <Label text="Registrar entrada" wrapText="true"
+                                                   styleClass="titulo-atalho"/>
+                                            <Label text="Adicionar doação ao estoque" wrapText="true"
+                                                   styleClass="descricao"/>
+                                        </VBox>
+                                    </HBox>
+                                </graphic>
+                            </Button>
+
+                            <Button onAction="#registrarSaida" maxWidth="Infinity" styleClass="atalho"
+                                    accessibleText="Registrar saída. Repassar doações aos beneficiários"
+                                    GridPane.columnIndex="1">
+                                <graphic>
+                                    <HBox alignment="CENTER_LEFT" spacing="14">
+                                        <Label text="−" styleClass="simbolo"/>
+                                        <VBox spacing="3">
+                                            <Label text="Registrar saída" wrapText="true"
+                                                   styleClass="titulo-atalho"/>
+                                            <Label text="Repassar doações aos beneficiários" wrapText="true"
+                                                   styleClass="descricao"/>
+                                        </VBox>
+                                    </HBox>
+                                </graphic>
+                            </Button>
+
+                            <Button onAction="#novoEmprestimo" maxWidth="Infinity" styleClass="atalho"
+                                    accessibleText="Novo empréstimo. Emprestar item a um beneficiário"
+                                    GridPane.rowIndex="1">
+                                <graphic>
+                                    <HBox alignment="CENTER_LEFT" spacing="14">
+                                        <Label text="↔" styleClass="simbolo"/>
+                                        <VBox spacing="3">
+                                            <Label text="Novo empréstimo" wrapText="true"
+                                                   styleClass="titulo-atalho"/>
+                                            <Label text="Emprestar item a um beneficiário" wrapText="true"
+                                                   styleClass="descricao"/>
+                                        </VBox>
+                                    </HBox>
+                                </graphic>
+                            </Button>
+
+                            <Button onAction="#gerarRelatorio" maxWidth="Infinity" styleClass="atalho"
+                                    accessibleText="Gerar relatório. Consultar resultados mensais"
+                                    GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                <graphic>
+                                    <HBox alignment="CENTER_LEFT" spacing="14">
+                                        <Label text="≡" styleClass="simbolo"/>
+                                        <VBox spacing="3">
+                                            <Label text="Gerar relatório" wrapText="true"
+                                                   styleClass="titulo-atalho"/>
+                                            <Label text="Consultar resultados mensais" wrapText="true"
+                                                   styleClass="descricao"/>
+                                        </VBox>
+                                    </HBox>
+                                </graphic>
+                            </Button>
+                        </GridPane>
+                    </VBox>
+                </VBox>
+            </ScrollPane>
+
+            <VBox fx:id="modulo" visible="false" managed="false" alignment="CENTER" spacing="14">
+                <Label fx:id="tituloModulo" styleClass="titulo-painel"/>
+                <Label text="Tela em integração." styleClass="descricao"/>
+                <Button fx:id="voltarInicio" text="Voltar ao início"
+                        onAction="#mostrarInicio" styleClass="perfil"/>
+            </VBox>
+        </StackPane>
+    </center>
+</BorderPane>

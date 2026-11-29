@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.CabecalhoController"
+            styleClass="cabecalho">
+    <fx:define>
+        <ToggleGroup fx:id="navegacao"/>
+    </fx:define>
+
+    <left>
+        <ImageView fitWidth="156" fitHeight="56" preserveRatio="true"
+                   accessibleText="Loja Solidária Irmã Dulce"
+                   BorderPane.alignment="CENTER_LEFT">
+            <image>
+                <Image url="@../assets/logo.png"/>
+            </image>
+        </ImageView>
+    </left>
+
+    <center>
+        <HBox alignment="CENTER" spacing="8">
+            <ToggleButton text="Início" selected="true" userData="INICIO"
+                          toggleGroup="$navegacao" onAction="#navegar" styleClass="nav"/>
+            <ToggleButton text="Doações" userData="DOACOES"
+                          toggleGroup="$navegacao" onAction="#navegar" styleClass="nav"/>
+            <ToggleButton text="Empréstimos" userData="EMPRESTIMOS"
+                          toggleGroup="$navegacao" onAction="#navegar" styleClass="nav"/>
+            <ToggleButton text="Estatísticas" userData="ESTATISTICAS"
+                          toggleGroup="$navegacao" onAction="#navegar" styleClass="nav"/>
+        </HBox>
+    </center>
+
+    <right>
+        <MenuButton text="Perfil" styleClass="perfil" BorderPane.alignment="CENTER_RIGHT">
+            <items>
+                <MenuItem fx:id="usuarioItem" text="Modo de teste" disable="true"/>
+                <SeparatorMenuItem/>
+                <MenuItem text="Sair" onAction="#sair"/>
+            </items>
+        </MenuButton>
+    </right>
+</BorderPane>
