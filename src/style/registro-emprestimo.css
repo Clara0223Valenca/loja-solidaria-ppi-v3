@@ -1,0 +1,125 @@
+.registro-emprestimo {
+  -fx-background-color: #fffaf6;
+  -fx-font-family: "Segoe UI";
+  -fx-focus-color: #82543e;
+  -fx-faint-focus-color: #82543e33;
+}
+
+.registro-emprestimo .registro-cabecalho {
+  -fx-padding: 16 18;
+  -fx-background-color: #faeee5;
+  -fx-border-color: #e9cdb9;
+  -fx-border-width: 0 0 1 0;
+}
+
+.registro-emprestimo .registro-selo {
+  -fx-background-color: #4c1e09;
+  -fx-background-radius: 30;
+}
+.registro-emprestimo .registro-titulo {
+  -fx-font-size: 20px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #4c1e09;
+}
+.registro-emprestimo .registro-subtitulo {
+  -fx-font-size: 13px;
+  -fx-text-fill: #5b463b;
+}
+
+.registro-emprestimo > .content {
+  -fx-padding: 14 16;
+}
+
+.registro-emprestimo .registro-campo {
+  -fx-padding: 11 13;
+  -fx-background-color: #f8ece3;
+  -fx-background-radius: 10;
+  -fx-border-color: #f0ddd0;
+  -fx-border-radius: 10;
+}
+
+.registro-emprestimo .registro-rotulo {
+  -fx-font-size: 14px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #4c1e09;
+}
+.registro-emprestimo .registro-dica,
+.registro-emprestimo .registro-erro {
+  -fx-font-size: 12px;
+}
+.registro-emprestimo .registro-dica {
+  -fx-text-fill: #645045;
+}
+.registro-emprestimo .registro-erro {
+  -fx-text-fill: #8d231b;
+  -fx-font-weight: bold;
+}
+
+.registro-emprestimo .combo-box-base,
+.registro-emprestimo .text-field {
+  -fx-background-color: #fffdfb;
+  -fx-background-radius: 6;
+  -fx-background-insets: 0;
+  -fx-border-color: #af846b;
+  -fx-border-radius: 6;
+  -fx-border-width: 1;
+  -fx-min-height: 38;
+  -fx-prompt-text-fill: #715d50;
+}
+
+.registro-emprestimo .combo-box-base > .arrow-button {
+  -fx-background-color: transparent;
+}
+.registro-emprestimo .combo-box-base:focused,
+.registro-emprestimo .text-field:focused {
+  -fx-border-color: #704224;
+  -fx-border-width: 2;
+}
+
+.registro-emprestimo > .button-bar {
+  -fx-background-color: #faeee5;
+  -fx-border-color: #e9cdb9;
+  -fx-border-width: 1 0 0 0;
+}
+.registro-emprestimo > .button-bar > .container {
+  -fx-padding: 10 16 12;
+}
+
+.registro-emprestimo > .button-bar .button {
+  -fx-min-height: 44;
+  -fx-padding: 7 16;
+  -fx-font-size: 14px;
+  -fx-font-weight: bold;
+  -fx-background-color: #fffaf6;
+  -fx-background-insets: 0;
+  -fx-background-radius: 10;
+  -fx-border-color: #b7896e;
+  -fx-border-radius: 10;
+  -fx-border-width: 2;
+  -fx-text-fill: #54230f;
+  -fx-cursor: hand;
+}
+.registro-emprestimo > .button-bar .button:hover {
+  -fx-background-color: #f8ede3;
+}
+.registro-emprestimo > .button-bar .button:armed {
+  -fx-background-color: #ecdbc8;
+}
+.registro-emprestimo > .button-bar .button:focused {
+  -fx-border-color: #54230f;
+}
+
+.registro-emprestimo > .button-bar .button:default {
+  -fx-background-color: #54230f;
+  -fx-border-color: transparent;
+  -fx-text-fill: #fffaf6;
+}
+.registro-emprestimo > .button-bar .button:default:hover {
+  -fx-background-color: #71351d;
+}
+.registro-emprestimo > .button-bar .button:default:armed {
+  -fx-background-color: #38190d;
+}
+.registro-emprestimo > .button-bar .button:default:focused {
+  -fx-border-color: #ffd9ab;
+}

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fx:id="rolagemEmprestimos" fitToWidth="true" hbarPolicy="NEVER"
+            styleClass="emprestimos" stylesheets="@../style/emprestimos.css"
+            xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.EmprestimosController">
+    <StackPane alignment="TOP_CENTER" styleClass="margens-emprestimos">
+        <VBox maxWidth="1590" spacing="20">
+            <HBox alignment="CENTER_LEFT" spacing="16">
+                <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
+                    <Label styleClass="eyebrow" text="CONTROLE DE ITENS"/>
+                    <Label styleClass="page-title" text="Empréstimos"/>
+                    <Label styleClass="page-subtitle" wrapText="true"
+                           text="Gerencie beneficiários, retiradas e devoluções"/>
+                </VBox>
+                <Button onAction="#abrirCadastroPessoa" styleClass="secondary-button" text="Cadastrar pessoa"/>
+                <Button onAction="#abrirNovoEmprestimo" styleClass="primary-button" text="Novo empréstimo"/>
+            </HBox>
+
+            <Label fx:id="aviso" visible="false" managed="false" wrapText="true" styleClass="aviso"/>
+
+            <VBox fx:id="formulario" visible="false" managed="false" spacing="12" styleClass="table-panel">
+                <Label fx:id="tituloFormulario" styleClass="section-title"/>
+
+                <FlowPane fx:id="formEstoque" hgap="14" vgap="10">
+                    <VBox spacing="4">
+                        <Label text="Item"/>
+                        <ComboBox fx:id="itemEstoque" editable="true" prefWidth="225"
+                                  promptText="Selecione ou digite" accessibleText="Item para adicionar ao estoque"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Quantidade a adicionar"/>
+                        <TextField fx:id="quantidadeEstoque" prefWidth="145" promptText="Ex.: 5"
+                                   accessibleText="Quantidade a adicionar ao estoque"/>
+                        <Label fx:id="saldoEstoque" styleClass="section-subtitle"/>
+                    </VBox>
+                </FlowPane>
+
+                <Label fx:id="erroFormulario" visible="false" managed="false" wrapText="true" styleClass="erro"/>
+                <HBox spacing="9">
+                    <Button text="Cancelar" onAction="#cancelarFormulario" styleClass="secondary-button"/>
+                    <Button text="Salvar" onAction="#salvarFormulario" styleClass="primary-button"/>
+                </HBox>
+            </VBox>
+
+            <GridPane hgap="14">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="33.33"/>
+                    <ColumnConstraints percentWidth="33.33"/>
+                    <ColumnConstraints percentWidth="33.34"/>
+                </columnConstraints>
+                <VBox spacing="5" styleClass="summary-card">
+                    <Label styleClass="summary-title" text="Empréstimos ativos"/>
+                    <Label fx:id="totalAtivos" styleClass="summary-number" text="—"/>
+                    <Label styleClass="summary-caption" text="em andamento"/>
+                </VBox>
+                <VBox GridPane.columnIndex="1" spacing="5" styleClass="summary-card">
+                    <Label styleClass="summary-title" text="Ativos de 4 a 7 dias"/>
+                    <Label fx:id="totalProximos" styleClass="summary-number" text="—"/>
+                    <Label styleClass="summary-caption" text="em acompanhamento"/>
+                </VBox>
+                <VBox GridPane.columnIndex="2" spacing="5" styleClass="summary-card,summary-warning">
+                    <Label styleClass="summary-title" text="Ativos há mais de 7 dias"/>
+                    <Label fx:id="totalMaisSete" styleClass="summary-number" text="—"/>
+                    <Label styleClass="summary-caption" text="precisam de acompanhamento"/>
+                </VBox>
+            </GridPane>
+
+            <VBox spacing="14" styleClass="table-panel">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
+                        <Label styleClass="section-title" text="Empréstimos ativos"/>
+                        <Label styleClass="section-subtitle" wrapText="true"
+                               text="Acompanhe os prazos e registre devoluções."/>
+                    </VBox>
+                    <Button onAction="#abrirEstoque" styleClass="secondary-button" text="Estoque de empréstimos"/>
+                </HBox>
+                <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
+                    <TextField fx:id="campoBusca" prefWidth="225" promptText="Nome, CPF ou item"
+                               accessibleText="Buscar empréstimo por nome, CPF ou item" styleClass="search-field"/>
+                    <Label text="Situação"/>
+                    <ComboBox fx:id="filtroSituacao" prefWidth="155" accessibleText="Filtrar empréstimos por situação"
+                              styleClass="filter-combo"/>
+                </FlowPane>
+                <TableView fx:id="tabelaEmprestimos" prefHeight="330"
+                           styleClass="loans-table" accessibleText="Tabela de empréstimos ativos">
+                    <columns>
+                        <TableColumn fx:id="colunaBeneficiario" minWidth="135" prefWidth="195" text="Beneficiário"/>
+                        <TableColumn fx:id="colunaItem" minWidth="104" prefWidth="144" text="Item"/>
+                        <TableColumn fx:id="colunaRetirada" minWidth="90" prefWidth="104" text="Retirada"/>
+                        <TableColumn fx:id="colunaTempo" minWidth="64" prefWidth="77" text="Tempo"/>
+                        <TableColumn fx:id="colunaSituacao" minWidth="106" prefWidth="133" text="Situação"/>
+                        <TableColumn fx:id="colunaAcao" minWidth="126" prefWidth="148" text="Ação" sortable="false"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </StackPane>
+</ScrollPane>

@@ -84,4 +84,8 @@ INSERT INTO estoque_emprestimos (categoria, quantidade)
 VALUES ('Masculino', 0), ('Feminino', 0), ('Não especificado', 0)
 ON DUPLICATE KEY UPDATE id = id;
 
+-- Usuário padrão para acessar o sistema (só cria se ainda não existir).
+INSERT INTO usuarios (usuario, senha)
+VALUES ('admin', '123456')
+ON DUPLICATE KEY UPDATE id = id;
 

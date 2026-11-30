@@ -1,0 +1,101 @@
+.estatisticas {
+    -marrom: #4c1e09;
+    -borda: #82543e;
+    -creme: #fef9f3;
+    -fx-background: #f4dcc5;
+    -fx-background-color: #f4dcc5;
+}
+
+.estatisticas .estat-cartao {
+    -fx-padding: 20 24;
+    -fx-background-color: #fef8f3;
+    -fx-background-radius: 17;
+    -fx-border-color: -borda;
+    -fx-border-radius: 17;
+}
+
+.estatisticas .estat-exportar {
+    -fx-min-height: 44;
+    -fx-padding: 8 14;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -marrom;
+    -fx-background-color: -creme;
+    -fx-background-radius: 12;
+    -fx-border-color: -borda;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-cursor: hand;
+}
+
+.estatisticas .estat-exportar:hover { -fx-background-color: #f4e3d4; }
+.estatisticas .estat-exportar:focused {
+    -fx-border-color: -marrom;
+    -fx-effect: dropshadow(gaussian, #82543e, 4, 0.3, 0, 0);
+}
+
+.estatisticas .combo-box { -fx-min-height: 38; -fx-font-size: 14px; }
+.estatisticas .estat-abas > .tab-header-area { -fx-padding: 0; }
+.estatisticas .estat-abas .tab-header-background {
+    -fx-background-color: transparent;
+    -fx-border-color: #ba9a83;
+    -fx-border-width: 0 0 2 0;
+}
+
+.estatisticas .estat-abas .tab {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 4 0;
+    -fx-padding: 8 16;
+}
+
+.estatisticas .estat-abas .tab:hover { -fx-background-color: #f8e8d9; }
+.estatisticas .estat-abas .tab:selected { -fx-border-color: -marrom; }
+.estatisticas .estat-abas .tab-label { -fx-text-fill: -marrom; -fx-font-weight: bold; -fx-font-size: 15px; }
+.estatisticas .estat-corpo-aba { -fx-padding: 18 0 12 0; }
+.estatisticas .estat-rotulo { -fx-text-fill: -marrom; -fx-font-weight: bold; -fx-font-size: 16px; }
+.estatisticas .estat-numero { -fx-text-fill: -marrom; -fx-font-weight: bold; -fx-font-size: 30px; }
+.estatisticas .estat-contagem {
+    -fx-background-color: #f1d5d2;
+    -fx-background-radius: 9;
+    -fx-padding: 7 12;
+    -fx-text-fill: #702620;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.estatisticas .estat-aviso {
+    -fx-background-color: #f7eee5;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+    -fx-text-fill: -marrom;
+}
+
+.estatisticas .chart-plot-background { -fx-background-color: #fffaf7; }
+.estatisticas .chart-horizontal-grid-lines { -fx-stroke: #e5d3c4; }
+.estatisticas .default-color0.chart-bar { -fx-bar-fill: #884021; }
+.estatisticas .default-color1.chart-bar { -fx-bar-fill: #d88a54; }
+.estatisticas .default-color0.chart-legend-item-symbol { -fx-background-color: #884021; }
+.estatisticas .default-color1.chart-legend-item-symbol { -fx-background-color: #d88a54; }
+.estatisticas .stat-progress { -fx-accent: #884021; }
+.estatisticas .stat-progress > .track { -fx-background-color: #f1e2d5; }
+.estatisticas .bar-value { -fx-text-fill: -marrom; -fx-font-weight: bold; }
+
+.estatisticas .table-view {
+    -fx-background-color: -creme;
+    -fx-border-color: #cbb2a0;
+    -fx-fixed-cell-size: 36;
+    -fx-font-size: 14px;
+}
+
+.estatisticas .table-view .column-header-background,
+.estatisticas .table-view .column-header { -fx-background-color: #f2e5d9; }
+.estatisticas .table-view .column-header .label { -fx-text-fill: -marrom; -fx-padding: 4; }
+.estatisticas .table-row-cell:filled:even { -fx-background-color: #fef9f3; }
+.estatisticas .table-row-cell:filled:odd { -fx-background-color: #f9efe6; }
+.estatisticas .table-row-cell:filled:selected { -fx-background-color: -marrom; -fx-text-background-color: -creme; }
+
+.painel:amplo .estatisticas .estat-abas .tab-label { -fx-font-size: 20px; }
+.painel:amplo .estatisticas .estat-abas .tab { -fx-padding: 10 24; }
+.painel:amplo .estatisticas .estat-cartao { -fx-padding: 24 32; }
+.painel:amplo .estatisticas .estat-numero { -fx-font-size: 42px; }

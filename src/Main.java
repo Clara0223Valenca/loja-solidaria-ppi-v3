@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Objects;
 
+import controller.LoginController;
 import controller.PainelController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -39,13 +40,32 @@ public class Main extends Application {
         janela.setTitle("Loja Solidária Irmã Dulce");
 
         if (bancoPronto) {
-            PainelController.abrir(janela, null, janela::close);
+            mostrarLogin(janela);
         } else {
             mostrarBase(janela, "Falha ao preparar o banco. Veja o console do VS Code.");
         }
 
         janela.show();
     }
+
+    private void mostrarLogin(Stage janela) {
+    try {
+        LoginController.abrir(janela, sessao -> abrirPainel(janela, sessao));
+    } catch (IOException e) {
+        e.printStackTrace();
+        mostrarBase(janela, "Não foi possível abrir a tela de login.");
+    }
+}
+
+
+private void abrirPainel(Stage janela, PainelController.Sessao sessao) {
+    try {
+        PainelController.abrir(janela, sessao, () -> mostrarLogin(janela));
+    } catch (IOException e) {
+        e.printStackTrace();
+        mostrarBase(janela, "Não foi possível abrir o painel.");
+    }
+}
 
     private void mostrarBase(Stage janela, String mensagem) {
         var url = Objects.requireNonNull(

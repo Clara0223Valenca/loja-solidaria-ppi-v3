@@ -1,0 +1,58 @@
+.registro-doacao {
+    -fx-background-color: #fffaf6;
+    -fx-font-family: "Segoe UI";
+    -fx-focus-color: #82543e;
+    -fx-faint-focus-color: #82543e33;
+}
+
+.registro-cabecalho {
+    -fx-padding: 16 18;
+    -fx-background-color: #faeee5;
+    -fx-border-color: #e9cdb9;
+    -fx-border-width: 0 0 1 0;
+}
+
+.registro-selo { -fx-background-color: #4c1e09; -fx-background-radius: 30; }
+.registro-titulo { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4c1e09; }
+.registro-subtitulo { -fx-font-size: 13px; -fx-text-fill: #5b463b; }
+
+.registro-doacao > .content { -fx-padding: 14 16; }
+
+.registro-campo {
+    -fx-padding: 11 13;
+    -fx-background-color: #f8ece3;
+    -fx-background-radius: 10;
+    -fx-border-color: #f0ddd0;
+    -fx-border-radius: 10;
+}
+
+.registro-rotulo { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #4c1e09; }
+.registro-dica, .registro-erro { -fx-font-size: 12px; }
+.registro-dica { -fx-text-fill: #645045; }
+.registro-erro { -fx-text-fill: #8d231b; -fx-font-weight: bold; }
+
+.registro-doacao .combo-box-base,
+.registro-doacao .text-field {
+    -fx-background-color: #fffdfb;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+    -fx-border-color: #af846b;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-min-height: 38;
+}
+
+.registro-doacao .combo-box-base > .arrow-button { -fx-background-color: transparent; }
+.registro-doacao .combo-box-base:focused,
+.registro-doacao .text-field:focused {
+    -fx-border-color: #704224;
+    -fx-border-width: 2;
+}
+
+.registro-doacao > .button-bar {
+    -fx-background-color: #faeee5;
+    -fx-border-color: #e9cdb9;
+    -fx-border-width: 1 0 0 0;
+}
+.registro-doacao > .button-bar > .container { -fx-padding: 10 16 12; }
+.registro-doacao .acao-doacao { -fx-min-height: 44; -fx-padding: 7 16; -fx-font-size: 14px; }

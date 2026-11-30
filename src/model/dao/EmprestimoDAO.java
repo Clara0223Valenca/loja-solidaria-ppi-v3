@@ -1,199 +1,292 @@
 package model.dao;
-import java.sql.*;
+
+import java.sql.Connection;
 import java.sql.Date;
-/* import java.time.LocalDate; */
-/* import java.time.format.DateTimeFormatter; */
-import java.util.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 import model.Beneficiario;
 import model.Emprestimo;
 
 public class EmprestimoDAO {
-     // Antes salvava o CPF solto no CSV e o converterLinha descartava linhas órfãs
-    //  agora usa JOIN com beneficiarios, UPDATE para devolução e DATEDIFF(CURDATE(), ...) pra empréstimos atrasados.
 
-
-
-    // ESTOQUE DE EMPRÉSTIMOS 
+    private static final String CONSULTA_EMPRESTIMOS = """
+            SELECT e.id, e.beneficiario_id, e.categoria, e.quantidade, e.emprestado, e.data_evento,
+                   b.nome, b.cpf, b.telefone
+            FROM emprestimos e
+            JOIN beneficiarios b ON b.id = e.beneficiario_id
+            """;
 
     public Map<String, Integer> lerEstoqueEmprestimos() {
-        String sql = "SELECT categoria, quantidade FROM estoque_emprestimos";
-        Map<String, Integer> mapa = new HashMap<>();
-
+        Map<String, Integer> estoque = new LinkedHashMap<>();
         try (Connection conn = ConexaoBanco.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
+                PreparedStatement ps = conn.prepareStatement(
+                        "SELECT categoria, quantidade FROM estoque_emprestimos ORDER BY categoria");
+                ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                mapa.put(rs.getString("categoria"), rs.getInt("quantidade"));
+                estoque.put(rs.getString("categoria"), rs.getInt("quantidade"));
             }
-
         } catch (SQLException e) {
-            System.out.println("Erro ao ler estoque de empréstimos: " + e.getMessage());
+            throw new IllegalStateException("Não foi possível consultar o estoque de empréstimos.", e);
         }
-        return mapa;
+        return estoque;
     }
 
     public void atualizarEstoqueEmprestimo(String categoria, int quantidade) {
-        String sql = "UPDATE estoque_emprestimos SET quantidade = ? WHERE categoria = ?";
-
         try (Connection conn = ConexaoBanco.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
+                PreparedStatement ps = conn.prepareStatement(
+                        "UPDATE estoque_emprestimos SET quantidade = ? WHERE categoria = ?")) {
             ps.setInt(1, quantidade);
             ps.setString(2, categoria);
             ps.executeUpdate();
-
         } catch (SQLException e) {
-            System.out.println("Erro ao atualizar estoque de empréstimos: " + e.getMessage());
+            throw new IllegalStateException("Não foi possível atualizar o estoque de empréstimos.", e);
         }
     }
 
-    // EMPRÉSTIMOS 
+    public void adicionarAoEstoque(String categoria, int quantidade) {
+        validarItem(categoria, quantidade);
+        try (Connection conexao = ConexaoBanco.getConnection()) {
+            reporEstoque(conexao, categoria, quantidade);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Não foi possível adicionar peças ao estoque de empréstimos.", e);
+        }
+    }
 
-    public void registrarNovoEmprestimo(Emprestimo e) {
-        String sql = "INSERT INTO emprestimos " +
-                     "(beneficiario_id, categoria, quantidade, emprestado, data_evento) " +
-                     "VALUES (?, ?, ?, ?, ?)";
+    public void registrarNovoEmprestimo(Emprestimo emprestimo) {
+        var beneficiario = emprestimo.getBeneficiario();
+        validarItem(emprestimo.getCategoria(), emprestimo.getQuantidade());
+        if (beneficiario == null || beneficiario.getId() <= 0
+                || emprestimo.getData() == null || !emprestimo.estaEmprestado()) {
+            throw new IllegalArgumentException("Informe um beneficiário cadastrado para o novo empréstimo.");
+        }
 
-        try (Connection conn = ConexaoBanco.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-
-            ps.setInt(1, e.getBeneficiario().getId());
-            ps.setString(2, e.getCategoria());
-            ps.setInt(3, e.getQuantidade());
-            ps.setBoolean(4, e.estaEmprestado());
-            ps.setDate(5, Date.valueOf(e.getData()));
-            ps.executeUpdate();
-
-            try (ResultSet rs = ps.getGeneratedKeys()) {
-                if (rs.next()) e.setId(rs.getInt(1));
+        int id = emTransacao("Não foi possível registrar o empréstimo.", conexao -> {
+            int beneficiarioId = beneficiario.getId();
+            // A trava serializa novos empréstimos do mesmo beneficiário.
+            try (var consulta = conexao.prepareStatement("SELECT id FROM beneficiarios WHERE id = ? FOR UPDATE")) {
+                consulta.setInt(1, beneficiarioId);
+                try (var resultado = consulta.executeQuery()) {
+                    if (!resultado.next()) {
+                        throw new IllegalArgumentException("Beneficiário não encontrado.");
+                    }
+                }
             }
 
-        } catch (SQLException ex) {
-            System.out.println("Erro ao registrar empréstimo: " + ex.getMessage());
-        }
+            try (var consulta = conexao.prepareStatement(
+                    "SELECT id FROM emprestimos WHERE beneficiario_id = ? AND emprestado = TRUE LIMIT 1")) {
+                consulta.setInt(1, beneficiarioId);
+                try (var resultado = consulta.executeQuery()) {
+                    if (resultado.next()) {
+                        throw new IllegalArgumentException("Esta pessoa já tem um empréstimo ativo.");
+                    }
+                }
+            }
+
+            try (var atualizacao = conexao.prepareStatement("""
+                    UPDATE estoque_emprestimos SET quantidade = quantidade - ?
+                    WHERE categoria = ? AND quantidade >= ?
+                    """)) {
+                atualizacao.setInt(1, emprestimo.getQuantidade());
+                atualizacao.setString(2, emprestimo.getCategoria());
+                atualizacao.setInt(3, emprestimo.getQuantidade());
+                if (atualizacao.executeUpdate() != 1) {
+                    throw new IllegalArgumentException("Estoque insuficiente para o item selecionado.");
+                }
+            }
+
+            try (var registro = conexao.prepareStatement("""
+                    INSERT INTO emprestimos (beneficiario_id, categoria, quantidade, emprestado, data_evento)
+                    VALUES (?, ?, ?, TRUE, ?)
+                    """, Statement.RETURN_GENERATED_KEYS)) {
+                registro.setInt(1, beneficiarioId);
+                registro.setString(2, emprestimo.getCategoria());
+                registro.setInt(3, emprestimo.getQuantidade());
+                registro.setDate(4, Date.valueOf(emprestimo.getData()));
+                registro.executeUpdate();
+                try (var resultado = registro.getGeneratedKeys()) {
+                    if (!resultado.next()) {
+                        throw new SQLException("O banco não retornou o identificador do empréstimo.");
+                    }
+                    return resultado.getInt(1);
+                }
+            }
+        });
+        emprestimo.setId(id);
     }
 
     public List<Emprestimo> listarEmprestimos() {
-        String sql = "SELECT e.*, b.nome, b.cpf, b.telefone " +
-                     "FROM emprestimos e " +
-                     "JOIN beneficiarios b ON b.id = e.beneficiario_id " +
-                     "ORDER BY e.data_evento";
-
-        List<Emprestimo> lista = new ArrayList<>();
-
-        try (Connection conn = ConexaoBanco.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                lista.add(montarEmprestimo(rs));
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Erro ao listar empréstimos: " + e.getMessage());
-        }
-        return lista;
+        return consultarEmprestimos(" ORDER BY e.data_evento, e.id", "Não foi possível listar os empréstimos.");
     }
 
     public boolean possuiEmprestimoAtivo(String cpf) {
-        String sql = "SELECT COUNT(*) FROM emprestimos e " +
-                     "JOIN beneficiarios b ON b.id = e.beneficiario_id " +
-                     "WHERE b.cpf = ? AND e.emprestado = TRUE";
-
         try (Connection conn = ConexaoBanco.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
+                var ps = conn.prepareStatement("""
+                        SELECT e.id
+                        FROM emprestimos e
+                        JOIN beneficiarios b ON b.id = e.beneficiario_id
+                        WHERE b.cpf = ? AND e.emprestado = TRUE
+                        LIMIT 1
+                        """)) {
             ps.setString(1, cpf);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return rs.getInt(1) > 0;
+            try (var rs = ps.executeQuery()) {
+                return rs.next();
             }
-
         } catch (SQLException e) {
-            System.out.println("Erro ao verificar empréstimo ativo: " + e.getMessage());
+            throw new IllegalStateException("Não foi possível consultar os empréstimos deste beneficiário.", e);
         }
-        return false;
+    }
+
+    public void registrarDevolucao(int id) {
+        emTransacao("Não foi possível registrar a devolução.", conexao -> {
+            devolver(conexao, id);
+            return null;
+        });
     }
 
     public void registrarDevolucao(String cpf) {
-        String sql = "UPDATE emprestimos e " +
-                     "JOIN beneficiarios b ON b.id = e.beneficiario_id " +
-                     "SET e.emprestado = FALSE " +
-                     "WHERE b.cpf = ? AND e.emprestado = TRUE";
-
-        try (Connection conn = ConexaoBanco.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, cpf);
-            int linhas = ps.executeUpdate();
-
-            if (linhas > 0) {
-                System.out.println("✓ Devolução registrada!");
-            } else {
-                System.out.println("CPF não encontrado ou empréstimo já devolvido.");
+        emTransacao("Não foi possível registrar a devolução.", conexao -> {
+            List<Integer> ativos = new ArrayList<>();
+            try (var consulta = conexao.prepareStatement("""
+                    SELECT e.id FROM emprestimos e
+                    JOIN beneficiarios b ON b.id = e.beneficiario_id
+                    WHERE b.cpf = ? AND e.emprestado = TRUE
+                    FOR UPDATE
+                    """)) {
+                consulta.setString(1, cpf);
+                try (var resultado = consulta.executeQuery()) {
+                    while (resultado.next()) {
+                        ativos.add(resultado.getInt("id"));
+                    }
+                }
             }
+            if (ativos.isEmpty()) {
+                throw new IllegalArgumentException("CPF não encontrado ou sem empréstimo ativo.");
+            }
+            for (int id : ativos) {
+                devolver(conexao, id);
+            }
+            return null;
+        });
+    }
 
-        } catch (SQLException e) {
-            System.out.println("Erro ao registrar devolução: " + e.getMessage());
+    private static void devolver(Connection conexao, int id) throws SQLException {
+        String categoria;
+        int quantidade;
+        try (var consulta = conexao.prepareStatement("""
+                SELECT categoria, quantidade FROM emprestimos
+                WHERE id = ? AND emprestado = TRUE
+                FOR UPDATE
+                """)) {
+            consulta.setInt(1, id);
+            try (var resultado = consulta.executeQuery()) {
+                if (!resultado.next()) {
+                    throw new IllegalArgumentException("Este empréstimo já foi devolvido ou não existe.");
+                }
+                categoria = resultado.getString("categoria");
+                quantidade = resultado.getInt("quantidade");
+            }
+        }
+        try (var atualizacao = conexao.prepareStatement("UPDATE emprestimos SET emprestado = FALSE WHERE id = ?")) {
+            atualizacao.setInt(1, id);
+            atualizacao.executeUpdate();
+        }
+        if (quantidade > 0) {
+            reporEstoque(conexao, categoria, quantidade);
         }
     }
 
-    // Empréstimos ativos há mais de 7 dias
     public List<Emprestimo> emprestimosAcimaDe7Dias() {
-        String sql = "SELECT e.*, b.nome, b.cpf, b.telefone " +
-                     "FROM emprestimos e " +
-                     "JOIN beneficiarios b ON b.id = e.beneficiario_id " +
-                     "WHERE e.emprestado = TRUE " +
-                     "AND DATEDIFF(CURDATE(), e.data_evento) > 7";
+        return consultarEmprestimos(
+                " WHERE e.emprestado = TRUE AND DATEDIFF(CURDATE(), e.data_evento) > 7 ORDER BY e.data_evento, e.id",
+                "Não foi possível buscar empréstimos ativos há mais de 7 dias.");
+    }
 
+    public List<Emprestimo> devolucoesProximas() {
+        return consultarEmprestimos("""
+                 WHERE e.emprestado = TRUE AND DATEDIFF(CURDATE(), e.data_evento) BETWEEN 4 AND 7
+                 ORDER BY e.data_evento, e.id
+                """, "Não foi possível buscar os empréstimos ativos entre 4 e 7 dias.");
+    }
+
+    private List<Emprestimo> consultarEmprestimos(String filtro, String erro) {
         List<Emprestimo> lista = new ArrayList<>();
-
         try (Connection conn = ConexaoBanco.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) lista.add(montarEmprestimo(rs));
-
+                PreparedStatement ps = conn.prepareStatement(CONSULTA_EMPRESTIMOS + filtro);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lista.add(montarEmprestimo(rs));
+            }
         } catch (SQLException e) {
-            System.out.println("Erro ao buscar empréstimos antigos: " + e.getMessage());
+            throw new IllegalStateException(erro, e);
         }
         return lista;
     }
-    
-    public List<Emprestimo> devolucoesProximas(){
 
-        String sql = "SELECT COUNT(*)" +
-                     "FROM emprestimos e" +
-                     "WHERE DATEDIFF(CURDATE(), e.data_evento) <= 3";
+    private static Emprestimo montarEmprestimo(ResultSet rs) throws SQLException {
+        Beneficiario beneficiario = new Beneficiario();
+        beneficiario.setId(rs.getInt("beneficiario_id"));
+        beneficiario.setNome(rs.getString("nome"));
+        beneficiario.setCpf(rs.getString("cpf"));
+        beneficiario.setTelefone(rs.getString("telefone"));
 
-            List<Emprestimo> lista = new ArrayList<>();
-
-        try (Connection conn = ConexaoBanco.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) lista.add(montarEmprestimo(rs));
-
-        } catch (SQLException e) {
-            System.out.println("Erro ao buscar devoluções próximas: " + e.getMessage());
-        }
-        return lista;
-            
+        Emprestimo emprestimo = new Emprestimo(beneficiario, rs.getBoolean("emprestado"),
+                rs.getDate("data_evento").toLocalDate());
+        emprestimo.setId(rs.getInt("id"));
+        emprestimo.setCategoria(rs.getString("categoria"));
+        emprestimo.setQuantidade(rs.getInt("quantidade"));
+        return emprestimo;
     }
 
-    private Emprestimo montarEmprestimo(ResultSet rs) throws SQLException {
-        Beneficiario b = new Beneficiario();
-        b.setId(rs.getInt("beneficiario_id"));
-        b.setNome(rs.getString("nome"));
-        b.setCpf(rs.getString("cpf"));
-        b.setTelefone(rs.getString("telefone"));
+    private static void reporEstoque(Connection conexao, String categoria, int quantidade) throws SQLException {
+        try (var comando = conexao.prepareStatement("""
+                INSERT INTO estoque_emprestimos (categoria, quantidade) VALUES (?, ?)
+                ON DUPLICATE KEY UPDATE quantidade = quantidade + ?
+                """)) {
+            comando.setString(1, categoria);
+            comando.setInt(2, quantidade);
+            comando.setInt(3, quantidade);
+            comando.executeUpdate();
+        }
+    }
 
-        Emprestimo e = new Emprestimo(b, rs.getBoolean("emprestado"),
-                                       rs.getDate("data_evento").toLocalDate());
-        e.setId(rs.getInt("id"));
-        e.setCategoria(rs.getString("categoria"));
-        e.setQuantidade(rs.getInt("quantidade"));
-        return e;
+    private static void validarItem(String categoria, int quantidade) {
+        if (categoria == null || categoria.isBlank() || categoria.length() > 50) {
+            throw new IllegalArgumentException("Informe um item válido, com até 50 caracteres.");
+        }
+        if (quantidade <= 0) {
+            throw new IllegalArgumentException("Informe uma quantidade maior que zero.");
+        }
+    }
+
+    @FunctionalInterface
+    private interface Operacao<T> {
+        T executar(Connection conexao) throws SQLException;
+    }
+
+    private static <T> T emTransacao(String erro, Operacao<T> operacao) {
+        try (Connection conexao = ConexaoBanco.getConnection()) {
+            conexao.setAutoCommit(false);
+            try {
+                T resultado = operacao.executar(conexao);
+                conexao.commit();
+                return resultado;
+            } catch (SQLException | RuntimeException falha) {
+                try {
+                    conexao.rollback();
+                } catch (SQLException falhaRollback) {
+                    falha.addSuppressed(falhaRollback);
+                }
+                throw falha;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(erro, e);
+        }
     }
 }

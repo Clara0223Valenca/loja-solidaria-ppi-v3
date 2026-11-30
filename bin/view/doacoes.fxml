@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:id="rolagem"
+            fx:controller="controller.DoacoesController" fitToWidth="true"
+            hbarPolicy="NEVER" styleClass="rolagem,doacoes"
+            stylesheets="@../style/painel.css,@../style/doacoes.css">
+    <StackPane alignment="TOP_CENTER" styleClass="margens">
+        <VBox maxWidth="1590" spacing="16">
+            <HBox alignment="CENTER_LEFT" spacing="16">
+                <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="ESTOQUE" styleClass="sobretitulo"/>
+                    <Label text="Doações" styleClass="titulo-painel"/>
+                    <Label text="Controle as entradas, saídas e quantidade disponível"
+                           wrapText="true" styleClass="descricao"/>
+                </VBox>
+                <Button text="Registrar saída" onAction="#registrarSaida" styleClass="acao-doacao">
+                    <graphic>
+                        <Group mouseTransparent="true">
+                            <SVGPath styleClass="icone" fill="#4c1e09" scaleX="1.142857" scaleY="1.263158"
+                                     content="M3 2H18L21 5V12H19V7H15V12.5L11 10.4 7 12.5V7H3V19H12V21H1V5ZM4 4 3.2 5H18.8L18 4ZM9 7V9.2L11 8.2 13 9.2V7ZM14 17H22V19H14Z"/>
+                        </Group>
+                    </graphic>
+                </Button>
+                <Button text="Registrar entrada" onAction="#registrarEntrada" styleClass="acao-doacao,primaria">
+                    <graphic>
+                        <Group mouseTransparent="true">
+                            <SVGPath styleClass="icone" fill="#fef9f3" scaleX="1.142857" scaleY="1.2"
+                                     content="M3 2H18L21 5V12H19V7H15V12.5L11 10.4 7 12.5V7H3V19H12V21H1V5ZM4 4 3.2 5H18.8L18 4ZM9 7V9.2L11 8.2 13 9.2V7ZM17 14H19V17H22V19H19V22H17V19H14V17H17Z"/>
+                        </Group>
+                    </graphic>
+                </Button>
+            </HBox>
+
+            <Label fx:id="aviso" wrapText="true" visible="false" managed="false" styleClass="aviso-doacao"/>
+
+            <TabPane tabClosingPolicy="UNAVAILABLE" styleClass="abas-doacoes">
+                <Tab fx:id="abaEstoque" text="Estoque atual">
+                    <VBox spacing="20" styleClass="corpo-aba">
+                        <GridPane styleClass="indicadores-doacao" hgap="14">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.34"/>
+                            </columnConstraints>
+                            <VBox spacing="4" styleClass="bloco-doacao">
+                                <Label text="Quantidade total" styleClass="rotulo-doacao"/>
+                                <Label fx:id="totalEstoque" text="—" styleClass="numero-doacao"/>
+                                <Label text="Peças disponíveis" styleClass="descricao"/>
+                            </VBox>
+                            <VBox spacing="4" styleClass="bloco-doacao" GridPane.columnIndex="1">
+                                <Label text="Entradas do mês" styleClass="rotulo-doacao"/>
+                                <Label fx:id="totalEntradas" text="—" styleClass="numero-doacao"/>
+                                <Label text="Peças recebidas" styleClass="descricao"/>
+                            </VBox>
+                            <VBox spacing="4" styleClass="bloco-doacao" GridPane.columnIndex="2">
+                                <Label text="Saídas do mês" styleClass="rotulo-doacao"/>
+                                <Label fx:id="totalSaidas" text="—" styleClass="numero-doacao"/>
+                                <Label text="Peças repassadas" styleClass="descricao"/>
+                            </VBox>
+                        </GridPane>
+                        <VBox spacing="12" styleClass="bloco-doacao">
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <Label text="Entradas por categoria no mês" wrapText="true"
+                                       styleClass="titulo-secao" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                <TextField fx:id="buscaCategoria" promptText="Buscar categoria"
+                                           accessibleText="Buscar categoria" prefWidth="175"/>
+                            </HBox>
+                            <TableView fx:id="tabelaCategorias" styleClass="tabela-categorias" prefHeight="278" accessibleText="Entradas por categoria no mês">
+                                <columns>
+                                    <TableColumn fx:id="colNomeCategoria" text="Categoria" prefWidth="310"/>
+                                    <TableColumn fx:id="colItensCategoria" text="Peças recebidas" prefWidth="160"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </VBox>
+                </Tab>
+
+                <Tab text="Registros">
+                    <VBox spacing="16" styleClass="corpo-aba">
+                        <VBox spacing="14" styleClass="bloco-doacao">
+                            <Label text="Entradas e saídas registradas" wrapText="true" styleClass="titulo-secao"/>
+                            <FlowPane alignment="CENTER_LEFT" rowValignment="CENTER" hgap="12" vgap="8">
+                                <Label text="Tipo"/>
+                                <ComboBox fx:id="filtroTipo" accessibleText="Filtrar por tipo" prefWidth="120"/>
+                                <Label text="Data"/>
+                                <DatePicker fx:id="filtroData" promptText="Todas as datas" editable="false"
+                                            accessibleText="Filtrar por data" prefWidth="160"/>
+                                <Button text="Limpar filtros" onAction="#limparFiltros" styleClass="acao-doacao"/>
+                            </FlowPane>
+                            <TableView fx:id="tabelaRegistros" prefHeight="340" accessibleText="Registros de doações">
+                                <columns>
+                                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="120"/>
+                                    <TableColumn fx:id="colCategoria" text="Categoria" prefWidth="160"/>
+                                    <TableColumn fx:id="colQuantidade" text="Quantidade" prefWidth="130"/>
+                                    <TableColumn fx:id="colResponsavel" text="Responsável" prefWidth="180"/>
+                                    <TableColumn fx:id="colData" text="Data" prefWidth="110"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </VBox>
+                </Tab>
+
+                <Tab fx:id="abaRelatorio" text="Relatório mensal">
+                    <VBox spacing="16" styleClass="corpo-aba">
+                        <VBox spacing="10" styleClass="bloco-doacao">
+                            <Label text="Relatório mensal de doações" styleClass="titulo-secao" wrapText="true"/>
+                            <Label text="Consulte entradas, saídas, atendimentos e totais." styleClass="descricao" wrapText="true"/>
+                            <FlowPane rowValignment="CENTER" hgap="12" vgap="9">
+                                <Label text="Mês"/>
+                                <ComboBox fx:id="mesRelatorio" accessibleText="Mês do relatório" prefWidth="148"/>
+                                <Label text="Ano"/>
+                                <ComboBox fx:id="anoRelatorio" accessibleText="Ano do relatório" prefWidth="94"/>
+                                <Button text="Gerar relatório" onAction="#gerarRelatorio" styleClass="acao-doacao,primaria"/>
+                            </FlowPane>
+                        </VBox>
+
+                    </VBox>
+                </Tab>
+            </TabPane>
+
+            <Label fx:id="avisoRelatorio" visible="false" managed="false" wrapText="true" styleClass="aviso-doacao"/>
+
+            <VBox fx:id="previa" visible="false" managed="false" spacing="10" styleClass="bloco-doacao">
+                <Label fx:id="tituloRelatorio" wrapText="true" styleClass="titulo-secao"/>
+                <Label text="Entradas por categoria" styleClass="rotulo-doacao"/>
+                <Label fx:id="resumoEntradas" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="descricao"/>
+                <Label text="Observações e descartes" styleClass="rotulo-doacao"/>
+                <TextArea fx:id="observacoesEntradas" promptText="Anote os descartes ou ocorrências do período."
+                          accessibleText="Observações e descartes" wrapText="true" prefRowCount="3" minHeight="-Infinity"/>
+                <Separator/>
+                <Label text="Saídas por dia" styleClass="rotulo-doacao"/>
+                <Label fx:id="resumoSaidas" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="descricao"/>
+                <Label fx:id="resumoSaldo" wrapText="true" styleClass="rotulo-doacao"/>
+                <Label text="Ações externas e outras observações" styleClass="rotulo-doacao"/>
+                <TextArea fx:id="observacoesAcoes" promptText="Anote as ações externas ou outros acontecimentos."
+                          accessibleText="Ações externas e outras observações" wrapText="true" prefRowCount="3" minHeight="-Infinity"/>
+                <Label fx:id="estadoAnotacoes" wrapText="true" styleClass="descricao"/>
+                <FlowPane hgap="10" vgap="8">
+                    <Button text="Salvar anotações" onAction="#salvarAnotacoes" styleClass="acao-doacao"/>
+                    <Button text="Gerar PDF" onAction="#gerarPdf" styleClass="acao-doacao,primaria">
+                        <graphic>
+                            <Group mouseTransparent="true">
+                                <SVGPath styleClass="icone" fill="#fef9f3" scaleX="1.333333" scaleY="1.2"
+                                         content="M5 2H15L21 8V22H3V4Q3 2 5 2ZM5 4V20H19V9H13V4ZM7 12H17V14H7ZM7 16H17V18H7Z"/>
+                            </Group>
+                        </graphic>
+                    </Button>
+                </FlowPane>
+            </VBox>
+        </VBox>
+    </StackPane>
+</ScrollPane>

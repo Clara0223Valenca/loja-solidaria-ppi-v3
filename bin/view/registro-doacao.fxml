@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<DialogPane xmlns:fx="http://javafx.com/fxml/1" fx:id="caixaRegistro"
+            headerText="Registrar entrada" prefWidth="436"
+            styleClass="doacoes,registro-doacao"
+            stylesheets="@../style/painel.css,@../style/doacoes.css,@../style/registro-doacao.css">
+    <header>
+        <HBox alignment="CENTER_LEFT" spacing="14" styleClass="registro-cabecalho">
+            <StackPane minWidth="44" prefWidth="44" maxWidth="44"
+                       minHeight="44" prefHeight="44" maxHeight="44"
+                       styleClass="registro-selo" mouseTransparent="true">
+                <SVGPath fill="transparent" stroke="#fffaf6" strokeWidth="1.4"
+                         strokeLineJoin="ROUND" strokeLineCap="ROUND"
+                         content="M12 2 21 7V17L12 22 3 17V7Z M3 7L12 12 21 7 M12 12V22 M7.5 4.5L16.5 9.5V13.5"/>
+            </StackPane>
+            <VBox minWidth="0" spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="${caixaRegistro.headerText}" wrapText="true" styleClass="registro-titulo"/>
+                <Label fx:id="ajuda" text="Selecione a categoria e informe a quantidade recebida."
+                       wrapText="true" styleClass="registro-subtitulo"/>
+            </VBox>
+        </HBox>
+    </header>
+
+    <content>
+        <VBox spacing="10" styleClass="registro-corpo">
+            <VBox fx:id="linhaCategoria" styleClass="registro-campo">
+                <HBox alignment="TOP_LEFT" spacing="12">
+                    <SVGPath fill="transparent" stroke="#754329" strokeWidth="1.4"
+                             strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
+                             content="M7 10V5L12 2 17 5V10L12 13Z M7 5L12 8 17 5 M12 8V13 M2 13V19L7 22 12 19V13L7 10Z M2 13L7 16 12 13 M7 16V22 M12 13V19L17 22 22 19V13L17 10Z M12 13L17 16 22 13 M17 16V22"/>
+                    <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
+                        <Label text="Categoria" styleClass="registro-rotulo"/>
+                        <ComboBox fx:id="categoria" promptText="Selecione a categoria"
+                                  maxWidth="Infinity" accessibleText="Categoria"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <HBox alignment="TOP_LEFT" spacing="12" styleClass="registro-campo">
+                <SVGPath fill="transparent" stroke="#754329" strokeWidth="1.4"
+                         strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
+                         content="M12 2 21 7V17L12 22 3 17V7Z M3 7L12 12 21 7 M12 12V22"/>
+                <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Quantidade de peças" styleClass="registro-rotulo"/>
+                    <TextField fx:id="quantidade" promptText="Ex.: 30"
+                               accessibleText="Quantidade de peças"/>
+
+                    <StackPane alignment="TOP_LEFT" minHeight="34">
+                        <Label fx:id="erro" wrapText="true" maxWidth="Infinity" styleClass="registro-erro"/>
+                        <Label text="Informe um número inteiro maior que zero."
+                               visible="${erro.text == ''}" wrapText="true" styleClass="registro-dica"/>
+                    </StackPane>
+                </VBox>
+            </HBox>
+        </VBox>
+    </content>
+
+    <buttonTypes>
+        <ButtonType fx:id="cancelar" text="Cancelar" buttonData="CANCEL_CLOSE"/>
+        <ButtonType fx:id="salvar" text="Salvar" buttonData="OK_DONE"/>
+    </buttonTypes>
+</DialogPane>

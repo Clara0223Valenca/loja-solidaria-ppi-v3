@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:id="rolagem"
+            fx:controller="controller.EstatisticasController" fitToWidth="true"
+            hbarPolicy="NEVER" styleClass="rolagem,estatisticas"
+            stylesheets="@../style/painel.css,@../style/estatisticas.css">
+    <StackPane alignment="TOP_CENTER" styleClass="margens">
+        <VBox maxWidth="1590" spacing="16">
+            <HBox alignment="CENTER_LEFT" spacing="16">
+                <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="INDICADORES" styleClass="sobretitulo"/>
+                    <Label text="Estatísticas" styleClass="titulo-painel"/>
+                    <Label text="Analise doações, atendimentos e empréstimos." wrapText="true"
+                           styleClass="descricao"/>
+                </VBox>
+                <Button fx:id="btnExportar" text="Exportar relatório em PDF" onAction="#exportarRelatorio"
+                        disable="true" styleClass="estat-exportar"/>
+            </HBox>
+
+            <Label fx:id="aviso" wrapText="true" visible="false" managed="false" styleClass="estat-aviso"/>
+            <HBox fx:id="filtroAno" alignment="CENTER_RIGHT" spacing="10">
+                <Label text="Ano analisado" styleClass="estat-rotulo"/>
+                <ComboBox fx:id="comboAno" prefWidth="120" promptText="Ano" accessibleText="Ano analisado"/>
+            </HBox>
+
+            <TabPane fx:id="abas" tabClosingPolicy="UNAVAILABLE" styleClass="estat-abas">
+                <Tab text="Doações">
+                    <VBox spacing="16" styleClass="estat-corpo-aba">
+                        <GridPane hgap="14">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.34"/>
+                            </columnConstraints>
+                            <VBox spacing="4" styleClass="estat-cartao">
+                                <Label text="Recebidas no ano" styleClass="estat-rotulo"/>
+                                <Label fx:id="lblRecebidas" text="—" styleClass="estat-numero"/>
+                            </VBox>
+                            <VBox spacing="4" styleClass="estat-cartao" GridPane.columnIndex="1">
+                                <Label text="Repassadas no ano" styleClass="estat-rotulo"/>
+                                <Label fx:id="lblRepassadas" text="—" styleClass="estat-numero"/>
+                            </VBox>
+                            <VBox spacing="4" styleClass="estat-cartao" GridPane.columnIndex="2">
+                                <Label text="Saldo do período" styleClass="estat-rotulo"/>
+                                <Label fx:id="lblSaldo" text="—" styleClass="estat-numero"/>
+                                <Label text="Recebidas menos repassadas" wrapText="true" styleClass="descricao"/>
+                            </VBox>
+                        </GridPane>
+
+                        <VBox spacing="12" styleClass="estat-cartao">
+                            <Label text="Doações recebidas e repassadas" wrapText="true" styleClass="titulo-secao"/>
+                            <Label fx:id="lblResumo" wrapText="true" styleClass="descricao"/>
+                            <BarChart fx:id="graficoDoacoes" animated="false" barGap="4" categoryGap="9"
+                                      prefHeight="320" minHeight="-Infinity" accessibleText="Doações por mês">
+                                <xAxis><CategoryAxis label="Mês"/></xAxis>
+                                <yAxis><NumberAxis label="Quantidade de peças" forceZeroInRange="true"/></yAxis>
+                            </BarChart>
+                            <TitledPane text="Valores mensais" expanded="false" animated="false">
+                                <TableView fx:id="tabelaDoacoes" prefHeight="265" accessibleText="Valores mensais de doações">
+                                    <columns>
+                                        <TableColumn fx:id="colMes" text="Mês" prefWidth="160" sortable="false"/>
+                                        <TableColumn fx:id="colRecebidas" text="Recebidas" prefWidth="150"/>
+                                        <TableColumn fx:id="colRepassadas" text="Repassadas" prefWidth="150"/>
+                                    </columns>
+                                </TableView>
+                            </TitledPane>
+                        </VBox>
+                    </VBox>
+                </Tab>
+
+                <Tab text="Atendimentos">
+                    <VBox spacing="16" styleClass="estat-corpo-aba">
+                        <VBox spacing="14" styleClass="estat-cartao">
+                            <HBox alignment="CENTER_LEFT" spacing="16">
+                                <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label fx:id="lblTituloAtendimentos" text="Atendimentos realizados"
+                                           wrapText="true" styleClass="titulo-secao"/>
+                                    <Label text="Cada saída registrada conta como um atendimento."
+                                           wrapText="true" styleClass="descricao"/>
+                                </VBox>
+                                <VBox alignment="CENTER_RIGHT" spacing="4">
+                                    <Label fx:id="lblTotalAtendimentos" text="—" styleClass="estat-numero"/>
+                                    <Label text="no ano" styleClass="descricao"/>
+                                </VBox>
+                            </HBox>
+                            <VBox fx:id="listaBarras" spacing="10"/>
+                        </VBox>
+                    </VBox>
+                </Tab>
+
+                <Tab fx:id="abaAcompanhamento" text="Empréstimos há mais de 7 dias">
+                    <VBox spacing="16" styleClass="estat-corpo-aba">
+                        <VBox spacing="14" styleClass="estat-cartao">
+                            <HBox alignment="CENTER_LEFT" spacing="16">
+                                <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label text="Empréstimos ativos há mais de 7 dias" wrapText="true"
+                                           styleClass="titulo-secao"/>
+                                    <Label text="Beneficiários que precisam de acompanhamento." wrapText="true"
+                                           styleClass="descricao"/>
+                                </VBox>
+                                <Label fx:id="lblTotalPessoas" text="—" styleClass="estat-contagem"/>
+                            </HBox>
+                            <TableView fx:id="tabelaAcompanhamento" prefHeight="330"
+                                       accessibleText="Empréstimos para acompanhamento">
+                                <placeholder><Label text="Nenhum empréstimo precisa de acompanhamento."/></placeholder>
+                                <columns>
+                                    <TableColumn fx:id="colBeneficiario" text="Beneficiário" prefWidth="175"/>
+                                    <TableColumn fx:id="colItem" text="Item" prefWidth="150"/>
+                                    <TableColumn fx:id="colRetirada" text="Retirada" prefWidth="105"/>
+                                    <TableColumn fx:id="colDias" text="Dias em aberto" prefWidth="115"/>
+                                    <TableColumn fx:id="colContato" text="Contato" prefWidth="120"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </VBox>
+                </Tab>
+            </TabPane>
+        </VBox>
+    </StackPane>
+</ScrollPane>

@@ -3,18 +3,19 @@ package controller;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
 import controller.CabecalhoController.Pagina;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.css.PseudoClass;
 import javafx.scene.layout.BorderPane;
@@ -29,15 +30,16 @@ public class PainelController {
     @FXML
     private ScrollPane inicio;
     @FXML
-    private VBox modulo;
-    @FXML
     private Label dataAtual;
     @FXML
-    private Label tituloModulo;
-    @FXML
-    private Button voltarInicio;
-    @FXML
     private BorderPane raizPainel;
+
+    @FXML private StackPane areaDoacoes;
+    @FXML private DoacoesController doacoesController;
+    @FXML private StackPane areaEmprestimos;
+    @FXML private EmprestimosController emprestimosController;
+    @FXML private StackPane areaEstatisticas;
+    @FXML private EstatisticasController estatisticasController;
 
     private Sessao sessao;
     private Runnable voltarAoLogin;
@@ -78,9 +80,9 @@ public class PainelController {
     private void navegar(Pagina pagina) {
         switch (pagina) {
             case INICIO -> mostrarInicio();
-            case DOACOES -> mostrarModulo(pagina, "Doações");
-            case EMPRESTIMOS -> mostrarModulo(pagina, "Empréstimos");
-            case ESTATISTICAS -> mostrarModulo(pagina, "Estatísticas");
+            case DOACOES -> mostrarDoacoes();
+            case EMPRESTIMOS -> mostrarEmprestimos();
+            case ESTATISTICAS -> mostrarEstatisticas();
         }
     }
 
@@ -90,42 +92,62 @@ public class PainelController {
                 "d 'de' MMMM 'de' uuuu", Locale.forLanguageTag("pt-BR"));
 
         dataAtual.setText(LocalDate.now().format(formato));
-        alternarConteudo(true);
+        mostrarSomente(inicio);
         cabecalhoController.marcarPagina(Pagina.INICIO);
     }
 
     @FXML
     private void registrarEntrada() {
-        mostrarModulo(Pagina.DOACOES, "Registrar entrada");
+        if (mostrarDoacoes()) {
+            doacoesController.registrarEntrada();
+        }
     }
 
     @FXML
     private void registrarSaida() {
-        mostrarModulo(Pagina.DOACOES, "Registrar saída");
+        if (mostrarDoacoes()) {
+            doacoesController.registrarSaida();
+        }
     }
 
     @FXML
     private void novoEmprestimo() {
-        mostrarModulo(Pagina.EMPRESTIMOS, "Novo empréstimo");
+        if (mostrarEmprestimos()) {
+            emprestimosController.abrirNovoEmprestimo();
+        }
     }
 
     @FXML
     private void gerarRelatorio() {
-        mostrarModulo(Pagina.DOACOES, "Relatório mensal de doações");
+        if (mostrarDoacoes()) {
+            doacoesController.abrirRelatorio();
+        }
     }
 
-    private void mostrarModulo(Pagina pagina, String titulo) {
-        tituloModulo.setText(titulo);
-        alternarConteudo(false);
-        cabecalhoController.marcarPagina(pagina);
-        voltarInicio.requestFocus();
+    private boolean mostrarEmprestimos() {
+        mostrarSomente(areaEmprestimos);
+        cabecalhoController.marcarPagina(Pagina.EMPRESTIMOS);
+        return emprestimosController.abrir();
     }
 
-    private void alternarConteudo(boolean exibirInicio) {
-        inicio.setManaged(exibirInicio);
-        inicio.setVisible(exibirInicio);
-        modulo.setManaged(!exibirInicio);
-        modulo.setVisible(!exibirInicio);
+    private void mostrarEstatisticas() {
+        mostrarSomente(areaEstatisticas);
+        cabecalhoController.marcarPagina(Pagina.ESTATISTICAS);
+        estatisticasController.abrir();
+    }
+
+    private boolean mostrarDoacoes() {
+        mostrarSomente(areaDoacoes);
+        cabecalhoController.marcarPagina(Pagina.DOACOES);
+        return doacoesController.abrir(sessao == null ? null : sessao.usuarioId());
+    }
+
+    private void mostrarSomente(Node selecionada) {
+        for (Node pagina : List.of(inicio, areaDoacoes, areaEmprestimos, areaEstatisticas)) {
+            boolean exibir = pagina == selecionada;
+            pagina.setVisible(exibir);
+            pagina.setManaged(exibir);
+        }
     }
 
     private void sair() {

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="controller.LoginController"
+           styleClass="login" stylesheets="@../style/login.css">
+    <VBox alignment="TOP_CENTER" styleClass="cartao-login"
+          minWidth="-Infinity" prefWidth="556" maxWidth="-Infinity"
+          minHeight="-Infinity" prefHeight="611" maxHeight="-Infinity">
+        <ImageView fitWidth="420" preserveRatio="true" smooth="true"
+                   styleClass="logo" accessibleText="Loja Solidária Irmã Dulce">
+            <image>
+                <Image url="@../assets/logo_completo.png"/>
+            </image>
+        </ImageView>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <GridPane hgap="23" vgap="38">
+            <VBox.margin>
+                <Insets left="33"/>
+            </VBox.margin>
+            <columnConstraints>
+                <ColumnConstraints halignment="LEFT" minWidth="-Infinity" prefWidth="66"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="0"/>
+            </columnConstraints>
+
+            <Label text="Usuário:" styleClass="rotulo"/>
+            <TextField fx:id="usuario" GridPane.columnIndex="1" maxWidth="Infinity"
+                       accessibleText="Usuário"/>
+
+            <Label text="Senha:" styleClass="rotulo" GridPane.rowIndex="1"/>
+            <PasswordField fx:id="senha" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                           maxWidth="Infinity" accessibleText="Senha"/>
+        </GridPane>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <Label fx:id="erro" visible="false" managed="false" wrapText="true" styleClass="erro"/>
+
+        <Button text="ENTRAR" defaultButton="true" onAction="#entrar" styleClass="botao-entrar"/>
+    </VBox>
+</StackPane>

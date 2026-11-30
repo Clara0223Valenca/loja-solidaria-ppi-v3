@@ -1,0 +1,66 @@
+.login {
+    -fx-background-color: #f0cfb2;
+    -fx-font-family: "Segoe UI";
+    -fx-focus-color: #704224;
+    -fx-faint-focus-color: transparent;
+}
+
+.login .cartao-login {
+    -fx-padding: 43 56 62 56;
+    -fx-background-color: #dab698;
+    -fx-background-radius: 38;
+    -fx-border-color: #e6cfbd;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 38;
+    -fx-effect: dropshadow(gaussian, rgba(76, 30, 9, 0.35), 14, 0.1, 6, 8);
+}
+
+.login .rotulo {
+    -fx-font-size: 18px;
+    -fx-text-fill: #000000;
+}
+
+.login .text-field,
+.login .password-field {
+    -fx-background-color: #fdf8f3;
+    -fx-background-radius: 14;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 14;
+    -fx-min-height: 62;
+    -fx-padding: 0 18;
+    -fx-font-size: 18px;
+    -fx-text-fill: #1f0f07;
+}
+
+.login .text-field:focused,
+.login .password-field:focused {
+    -fx-border-color: #704224;
+}
+
+.login .erro {
+    -fx-text-fill: #8d231b;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 10 0;
+}
+
+.login .botao-entrar {
+    -fx-min-width: 153;
+    -fx-min-height: 48;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #000000;
+    -fx-background-color: #b98967;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-cursor: hand;
+}
+
+.login .botao-entrar:hover { -fx-background-color: #a87856; }
+.login .botao-entrar:armed { -fx-background-color: #96673f; }
+.login .botao-entrar:focused { -fx-border-color: #54230f; }
