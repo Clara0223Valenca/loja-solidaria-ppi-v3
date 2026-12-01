@@ -56,9 +56,6 @@ public class EstatisticasController {
     @FXML private Label lblTituloAtendimentos, lblTotalAtendimentos, lblTotalPessoas;
     @FXML private BarChart<String, Number> graficoDoacoes;
     @FXML private VBox listaBarras;
-    @FXML private TableView<TotaisMes> tabelaDoacoes;
-    @FXML private TableColumn<TotaisMes, String> colMes;
-    @FXML private TableColumn<TotaisMes, Long> colRecebidas, colRepassadas;
     @FXML private TableView<Emprestimo> tabelaAcompanhamento;
     @FXML private TableColumn<Emprestimo, String> colBeneficiario, colItem, colRetirada, colContato;
     @FXML private TableColumn<Emprestimo, Long> colDias;
@@ -70,11 +67,6 @@ public class EstatisticasController {
 
     @FXML
     private void initialize() {
-        tabelaDoacoes.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        colMes.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(nomeMes(c.getValue().mes(), TextStyle.FULL)));
-        colRecebidas.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().recebidas()));
-        colRepassadas.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().repassadas()));
-
         tabelaAcompanhamento.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         colBeneficiario.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getNome()));
         colItem.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getCategoria()));
@@ -152,7 +144,7 @@ public class EstatisticasController {
         lblSaldo.setText(numeros.format(recebidas - repassadas));
         lblResumo.setText(recebidas == 0 && repassadas == 0
                 ? "Sem doações registradas para " + ano + "."
-                : "Selecione o cabeçalho Recebidas ou Repassadas na tabela para ordenar os valores.");
+                : "Para consultar os valores de cada mês, exporte o relatório em PDF.");
 
         var entradas = new XYChart.Series<String, Number>();
         entradas.setName("Recebidas");
@@ -168,8 +160,6 @@ public class EstatisticasController {
             listaBarras.getChildren().add(barraAtendimentos(mes, maiorMes));
         }
         graficoDoacoes.getData().setAll(List.of(entradas, saidas));
-        tabelaDoacoes.getItems().setAll(meses);
-        tabelaDoacoes.sort();
 
         lblTituloAtendimentos.setText("Atendimentos realizados em " + ano);
         lblTotalAtendimentos.setText(numeros.format(atendimentos));

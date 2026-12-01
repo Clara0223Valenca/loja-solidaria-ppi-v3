@@ -13,7 +13,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
 import model.dao.UsuarioDAO;
 
 public class LoginController {
@@ -25,7 +24,7 @@ public class LoginController {
     private final UsuarioDAO usuarios = new UsuarioDAO();
     private Consumer<Sessao> aoEntrar;
 
-    public static void abrir(Stage janela, Consumer<Sessao> aoEntrar) throws IOException {
+    public static void abrir(Scene cena, Consumer<Sessao> aoEntrar) throws IOException {
         var url = Objects.requireNonNull(
                 LoginController.class.getResource("/view/login.fxml"),
                 "Arquivo login.fxml não encontrado");
@@ -35,7 +34,7 @@ public class LoginController {
 
         LoginController controller = loader.getController();
         controller.aoEntrar = Objects.requireNonNull(aoEntrar);
-        janela.setScene(new Scene(raiz, 1120, 690));
+        cena.setRoot(raiz);
         Platform.runLater(controller.usuario::requestFocus);
     }
 

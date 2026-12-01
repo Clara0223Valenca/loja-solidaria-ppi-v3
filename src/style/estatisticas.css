@@ -2,6 +2,8 @@
     -marrom: #4c1e09;
     -borda: #82543e;
     -creme: #fef9f3;
+    -recebidas: #8d3c1d;
+    -repassadas: #bd7047;
     -fx-background: #f4dcc5;
     -fx-background-color: #f4dcc5;
 }
@@ -12,6 +14,7 @@
     -fx-background-radius: 17;
     -fx-border-color: -borda;
     -fx-border-radius: 17;
+    -fx-effect: dropshadow(gaussian, #54250f20, 7, 0, 0, 2);
 }
 
 .estatisticas .estat-exportar {
@@ -34,7 +37,17 @@
     -fx-effect: dropshadow(gaussian, #82543e, 4, 0.3, 0, 0);
 }
 
-.estatisticas .combo-box { -fx-min-height: 38; -fx-font-size: 14px; }
+.estatisticas .estat-ano {
+    -fx-min-height: 38;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-color: -creme;
+    -fx-background-radius: 8;
+    -fx-border-color: -borda;
+    -fx-border-radius: 8;
+    -fx-border-width: 2;
+}
+.estatisticas .estat-ano:focused { -fx-border-color: -marrom; }
 .estatisticas .estat-abas > .tab-header-area { -fx-padding: 0; }
 .estatisticas .estat-abas .tab-header-background {
     -fx-background-color: transparent;
@@ -55,6 +68,19 @@
 .estatisticas .estat-corpo-aba { -fx-padding: 18 0 12 0; }
 .estatisticas .estat-rotulo { -fx-text-fill: -marrom; -fx-font-weight: bold; -fx-font-size: 16px; }
 .estatisticas .estat-numero { -fx-text-fill: -marrom; -fx-font-weight: bold; -fx-font-size: 30px; }
+.estatisticas .estat-amostra {
+    -fx-min-width: 14;
+    -fx-min-height: 14;
+    -fx-background-radius: 3;
+}
+.estatisticas .estat-recebidas { -fx-background-color: -recebidas; }
+.estatisticas .estat-repassadas { -fx-background-color: -repassadas; }
+.estatisticas .estat-legenda { -fx-text-fill: -marrom; -fx-font-size: 14px; -fx-font-weight: bold; }
+.estatisticas .estat-resumo {
+    -fx-background-color: #f0e4de;
+    -fx-background-radius: 10;
+    -fx-padding: 10 14;
+}
 .estatisticas .estat-contagem {
     -fx-background-color: #f1d5d2;
     -fx-background-radius: 9;
@@ -72,13 +98,26 @@
 }
 
 .estatisticas .chart-plot-background { -fx-background-color: #fffaf7; }
-.estatisticas .chart-horizontal-grid-lines { -fx-stroke: #e5d3c4; }
-.estatisticas .default-color0.chart-bar { -fx-bar-fill: #884021; }
-.estatisticas .default-color1.chart-bar { -fx-bar-fill: #d88a54; }
-.estatisticas .default-color0.chart-legend-item-symbol { -fx-background-color: #884021; }
-.estatisticas .default-color1.chart-legend-item-symbol { -fx-background-color: #d88a54; }
-.estatisticas .stat-progress { -fx-accent: #884021; }
-.estatisticas .stat-progress > .track { -fx-background-color: #f1e2d5; }
+.estatisticas .chart-horizontal-grid-lines { -fx-stroke: #dbc8ba; -fx-stroke-dash-array: 2 4; }
+.estatisticas .axis { -fx-tick-label-fill: #62493c; }
+.estatisticas .default-color0.chart-bar { -fx-bar-fill: -recebidas; }
+.estatisticas .default-color1.chart-bar { -fx-bar-fill: -repassadas; }
+.estatisticas .estat-lista-barras { -fx-padding: 12 0 5; }
+.estatisticas .stat-progress {
+    -fx-pref-height: 14;
+    -fx-accent: -marrom;
+}
+.estatisticas .stat-progress > .track {
+    -fx-background-color: #f0e4dc;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+}
+.estatisticas .stat-progress > .bar {
+    -fx-background-color: -marrom;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-padding: 7;
+}
 .estatisticas .bar-value { -fx-text-fill: -marrom; -fx-font-weight: bold; }
 
 .estatisticas .table-view {
@@ -94,6 +133,16 @@
 .estatisticas .table-row-cell:filled:even { -fx-background-color: #fef9f3; }
 .estatisticas .table-row-cell:filled:odd { -fx-background-color: #f9efe6; }
 .estatisticas .table-row-cell:filled:selected { -fx-background-color: -marrom; -fx-text-background-color: -creme; }
+
+.estatisticas .estat-tabela-acompanhamento {
+    -fx-fixed-cell-size: 42;
+    -fx-table-cell-border-color: transparent;
+}
+.estatisticas .estat-tabela-acompanhamento .column-header,
+.estatisticas .estat-tabela-acompanhamento .table-row-cell:filled {
+    -fx-border-color: #dcc5b8;
+    -fx-border-width: 0 0 1 0;
+}
 
 .painel:amplo .estatisticas .estat-abas .tab-label { -fx-font-size: 20px; }
 .painel:amplo .estatisticas .estat-abas .tab { -fx-padding: 10 24; }

@@ -16,7 +16,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
-import javafx.stage.Stage;
 import javafx.css.PseudoClass;
 import javafx.scene.layout.BorderPane;
 
@@ -51,7 +50,7 @@ public class PainelController {
                 (obs, anterior, atual) -> raizPainel.pseudoClassStateChanged(AMPLO, atual.doubleValue() >= 1600));
     }
 
-    public static void abrir(Stage janela, Sessao sessao, Runnable voltarAoLogin)
+    public static void abrir(Scene cena, Sessao sessao, Runnable voltarAoLogin)
             throws IOException {
         var url = Objects.requireNonNull(
                 PainelController.class.getResource("/view/painel.fxml"),
@@ -62,7 +61,7 @@ public class PainelController {
 
         PainelController controller = loader.getController();
         controller.configurar(sessao, voltarAoLogin);
-        janela.setScene(new Scene(raiz, 1120, 690));
+        cena.setRoot(raiz);
     }
 
     private void configurar(Sessao sessao, Runnable voltarAoLogin) {

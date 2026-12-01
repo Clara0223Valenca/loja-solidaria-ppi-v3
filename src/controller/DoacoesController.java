@@ -265,6 +265,7 @@ public class DoacoesController {
             alerta.initOwner(rolagem.getScene().getWindow());
             alerta.setTitle(titulo);
             alerta.setDialogPane(painel);
+            BotoesDialogo.manterOrdemDeclarada(painel);
             alerta.setHeaderText(titulo);
 
             Node botaoSalvar = painel.lookupButton(salvar);
@@ -390,28 +391,11 @@ public class DoacoesController {
             return;
         }
         var anotacoes = anotacoesDaTela();
-        String texto = """
-                Loja Solidária Irmã Dulce
-                Relatório mensal de doações — %s
-
-                Entradas por categoria
-                %s
-
-                Observações e descartes
-                %s
-
-                Saídas por dia
-                %s
-
-                %s
-
-                Ações externas e outras observações
-                %s
-                """.formatted(PERIODO.format(periodoDaPrevia), resumoEntradas.getText(),
-                        notaParaPdf(anotacoes.entradas()), resumoSaidas.getText(),
-                        resumoSaldo.getText(), notaParaPdf(anotacoes.acoesExternas()));
+        var relatorio = new PdfRelatorioDoacoes.RelatorioMensal(periodoDaPrevia,
+                entradasPorCategoria(periodoDaPrevia), saidasPorDia(periodoDaPrevia), saldoGeral(),
+                notaParaPdf(anotacoes.entradas()), notaParaPdf(anotacoes.acoesExternas()));
         try {
-            String resultado = PdfRelatorioDoacoes.gerar(rolagem.getScene().getWindow(), periodoDaPrevia, texto);
+            String resultado = PdfRelatorioDoacoes.gerar(rolagem.getScene().getWindow(), relatorio);
             if (resultado != null) {
                 estadoAnotacoes.setText(resultado);
             }
@@ -428,6 +412,7 @@ public class DoacoesController {
                 ButtonType.CANCEL, trocar);
         alerta.initOwner(rolagem.getScene().getWindow());
         alerta.setHeaderText("Anotações ainda sem salvar");
+        BotoesDialogo.manterOrdemDeclarada(alerta.getDialogPane());
         return alerta.showAndWait().orElse(ButtonType.CANCEL) == trocar;
     }
 
@@ -460,7 +445,7 @@ public class DoacoesController {
                 .append(" peças").toString();
     }
 
-    private String textoSaidas(YearMonth periodo) {
+    private List<PdfRelatorioDoacoes.SaidaDia> saidasPorDia(YearMonth periodo) {
         var porDia = new TreeMap<LocalDate, List<Doacao>>();
         for (var movimento : movimentos) {
             Doacao doacao = movimento.doacao();
@@ -468,23 +453,27 @@ public class DoacoesController {
                 porDia.computeIfAbsent(doacao.getData(), data -> new ArrayList<>()).add(doacao);
             }
         }
+        return porDia.entrySet().stream().map(dia -> new PdfRelatorioDoacoes.SaidaDia(
+                dia.getKey(), dia.getValue().stream().mapToLong(Doacao::getQuantidade).sum(),
+                dia.getValue().size())).toList();
+    }
+
+    private String textoSaidas(YearMonth periodo) {
+        var saidas = saidasPorDia(periodo);
         var texto = new StringBuilder();
         int atendimentos = 0;
-        for (var dia : porDia.entrySet()) {
-            long pecas = dia.getValue().stream().mapToLong(Doacao::getQuantidade).sum();
-            int registros = dia.getValue().size();
-            atendimentos += registros;
-            texto.append(DATA.format(dia.getKey())).append(" · ").append(numeros.format(pecas))
-                    .append(" peças repassadas · ").append(numeros.format(registros))
-                    .append(registros == 1 ? " atendimento\n" : " atendimentos\n");
+        for (var dia : saidas) {
+            atendimentos += dia.atendimentos();
+            texto.append(DATA.format(dia.data())).append(" · ").append(numeros.format(dia.pecas()))
+                    .append(" peças repassadas · ").append(numeros.format(dia.atendimentos()))
+                    .append(dia.atendimentos() == 1 ? " atendimento\n" : " atendimentos\n");
         }
-        if (porDia.isEmpty()) {
+        if (saidas.isEmpty()) {
             texto.append("Nenhuma saída registrada no mês.\n");
         }
         return texto.append("Total repassado: ").append(numeros.format(somarPecas(periodo, false))).append(" peças\n")
                 .append("Total de atendimentos: ").append(numeros.format(atendimentos)).toString();
     }
-
     private long somarPecas(YearMonth periodo, boolean entrada) {
         return movimentos.stream()
                 .filter(m -> ehEntrada(m) == entrada && periodo.equals(YearMonth.from(m.doacao().getData())))

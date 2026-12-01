@@ -14,7 +14,7 @@
 
 .registro-selo { -fx-background-color: #4c1e09; -fx-background-radius: 30; }
 .registro-titulo { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4c1e09; }
-.registro-subtitulo { -fx-font-size: 13px; -fx-text-fill: #5b463b; }
+.registro-subtitulo { -fx-font-size: 14px; -fx-text-fill: #5b463b; }
 
 .registro-doacao > .content { -fx-padding: 14 16; }
 
@@ -27,7 +27,7 @@
 }
 
 .registro-rotulo { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #4c1e09; }
-.registro-dica, .registro-erro { -fx-font-size: 12px; }
+.registro-dica, .registro-erro { -fx-font-size: 14px; }
 .registro-dica { -fx-text-fill: #645045; }
 .registro-erro { -fx-text-fill: #8d231b; -fx-font-weight: bold; }
 
@@ -36,10 +36,10 @@
     -fx-background-color: #fffdfb;
     -fx-background-radius: 6;
     -fx-background-insets: 0;
-    -fx-border-color: #af846b;
+    -fx-border-color: #82543e;
     -fx-border-radius: 6;
     -fx-border-width: 1;
-    -fx-min-height: 38;
+    -fx-min-height: 40;
 }
 
 .registro-doacao .combo-box-base > .arrow-button { -fx-background-color: transparent; }

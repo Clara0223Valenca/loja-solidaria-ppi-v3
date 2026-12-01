@@ -5,8 +5,7 @@
 <?import javafx.scene.shape.SVGPath?>
 
 <DialogPane xmlns:fx="http://javafx.com/fxml/1" fx:id="caixaEmprestimo"
-            headerText="Novo empréstimo" prefWidth="436"
-            styleClass="registro-emprestimo"
+            headerText="Novo empréstimo" prefWidth="436" styleClass="registro-emprestimo"
             stylesheets="@../style/registro-emprestimo.css">
     <header>
         <HBox alignment="CENTER_LEFT" spacing="14" styleClass="registro-cabecalho">
@@ -15,11 +14,11 @@
                        styleClass="registro-selo" mouseTransparent="true">
                 <SVGPath fill="transparent" stroke="#fffaf6" strokeWidth="1.4"
                          strokeLineJoin="ROUND" strokeLineCap="ROUND"
-                         content="M12 2 21 7V17L12 22 3 17V7Z M3 7L12 12 21 7 M12 12V22 M7.5 4.5L16.5 9.5V13.5"/>
+                         content="M12 2 21 7V17L12 22 3 17V7Z M3 7L12 12 21 7 M12 12V22"/>
             </StackPane>
             <VBox minWidth="0" spacing="3" HBox.hgrow="ALWAYS">
-                <Label text="${caixaEmprestimo.headerText}" wrapText="true" styleClass="registro-titulo"/>
-                <Label fx:id="ajuda" text="Informe o CPF de um beneficiário cadastrado, o item e a quantidade."
+                <Label text="Novo empréstimo" wrapText="true" styleClass="registro-titulo"/>
+                <Label text="Selecione a pessoa, escolha o item e informe a quantidade."
                        wrapText="true" styleClass="registro-subtitulo"/>
             </VBox>
         </HBox>
@@ -30,11 +29,14 @@
             <HBox alignment="TOP_LEFT" spacing="12" styleClass="registro-campo">
                 <SVGPath fill="transparent" stroke="#754329" strokeWidth="1.4"
                          strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
-                         content="M3 5H21V19H3Z M6 13A2 2 0 1 1 10 13A2 2 0 1 1 6 13Z M13 10H18 M13 14H18"/>
+                         content="M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7Z M4 21V19A5 5 0 0 1 9 14H15A5 5 0 0 1 20 19V21Z"/>
                 <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
-                    <Label text="CPF do beneficiário" styleClass="registro-rotulo"/>
-                    <TextField fx:id="cpf" promptText="11 dígitos"
-                               accessibleText="CPF de um beneficiário cadastrado"/>
+                    <Label text="Beneficiário *" styleClass="registro-rotulo"/>
+                    <TextField fx:id="buscaPessoa" promptText="Buscar por nome, CPF ou nº do cadastro"
+                               accessibleText="Buscar beneficiário por nome, CPF ou número do cadastro"
+                               accessibleHelp="Digite para filtrar a lista e selecione o cadastro correspondente."/>
+                    <ComboBox fx:id="pessoa" promptText="Selecione um cadastro" maxWidth="Infinity"
+                              accessibleText="Beneficiário do empréstimo, obrigatório"/>
                 </VBox>
             </HBox>
 
@@ -43,28 +45,26 @@
                          strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
                          content="M12 2 21 7V17L12 22 3 17V7Z M3 7L12 12 21 7 M12 12V22"/>
                 <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
-                    <Label text="Item" styleClass="registro-rotulo"/>
-                    <ComboBox fx:id="item" promptText="Selecione o item"
-                              maxWidth="Infinity" accessibleText="Item do empréstimo"/>
+                    <Label text="Item *" styleClass="registro-rotulo"/>
+                    <ComboBox fx:id="item" promptText="Selecione um item do estoque"
+                              maxWidth="Infinity" accessibleText="Item do empréstimo, obrigatório"/>
+                    <Label fx:id="saldo" text="* Campos obrigatórios. Selecione o item para ver o saldo."
+                           wrapText="true" styleClass="registro-dica"/>
                 </VBox>
             </HBox>
 
             <HBox alignment="TOP_LEFT" spacing="12" styleClass="registro-campo">
                 <SVGPath fill="transparent" stroke="#754329" strokeWidth="1.4"
                          strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
-                         content="M5 8H19 M5 16H19 M9 4L7 20 M17 4L15 20"/>
+                         content="M8 3L5 21 M19 3L16 21 M3 9H21 M2 15H20"/>
                 <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
-                    <Label text="Quantidade" styleClass="registro-rotulo"/>
+                    <Label text="Quantidade *" styleClass="registro-rotulo"/>
                     <TextField fx:id="quantidade" text="1" promptText="Ex.: 1"
-                               accessibleText="Quantidade a emprestar"/>
-
-                    <StackPane alignment="TOP_LEFT" minHeight="34">
-                        <Label fx:id="erro" wrapText="true" maxWidth="Infinity" styleClass="registro-erro"/>
-                        <Label fx:id="saldo" text="Selecione o item para ver a quantidade disponível."
-                               visible="${erro.text == ''}" wrapText="true" styleClass="registro-dica"/>
-                    </StackPane>
+                               accessibleText="Quantidade a emprestar, obrigatória"/>
                 </VBox>
             </HBox>
+
+            <Label fx:id="erro" wrapText="true" maxWidth="Infinity" styleClass="registro-erro"/>
         </VBox>
     </content>
 

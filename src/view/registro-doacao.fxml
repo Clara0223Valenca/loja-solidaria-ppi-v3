@@ -33,9 +33,9 @@
                              strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
                              content="M7 10V5L12 2 17 5V10L12 13Z M7 5L12 8 17 5 M12 8V13 M2 13V19L7 22 12 19V13L7 10Z M2 13L7 16 12 13 M7 16V22 M12 13V19L17 22 22 19V13L17 10Z M12 13L17 16 22 13 M17 16V22"/>
                     <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
-                        <Label text="Categoria" styleClass="registro-rotulo"/>
+                        <Label text="Categoria *" styleClass="registro-rotulo"/>
                         <ComboBox fx:id="categoria" promptText="Selecione a categoria"
-                                  maxWidth="Infinity" accessibleText="Categoria"/>
+                                  maxWidth="Infinity" accessibleText="Categoria, obrigatória"/>
                     </VBox>
                 </HBox>
             </VBox>
@@ -45,13 +45,13 @@
                          strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
                          content="M12 2 21 7V17L12 22 3 17V7Z M3 7L12 12 21 7 M12 12V22"/>
                 <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
-                    <Label text="Quantidade de peças" styleClass="registro-rotulo"/>
+                    <Label text="Quantidade de peças *" styleClass="registro-rotulo"/>
                     <TextField fx:id="quantidade" promptText="Ex.: 30"
-                               accessibleText="Quantidade de peças"/>
+                               accessibleText="Quantidade de peças, obrigatória"/>
 
                     <StackPane alignment="TOP_LEFT" minHeight="34">
                         <Label fx:id="erro" wrapText="true" maxWidth="Infinity" styleClass="registro-erro"/>
-                        <Label text="Informe um número inteiro maior que zero."
+                        <Label text="* Campos obrigatórios. Informe um número inteiro maior que zero."
                                visible="${erro.text == ''}" wrapText="true" styleClass="registro-dica"/>
                     </StackPane>
                 </VBox>

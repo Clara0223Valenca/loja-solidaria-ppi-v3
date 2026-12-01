@@ -25,8 +25,8 @@
     -fx-background-color: #fdf8f3;
     -fx-background-radius: 14;
     -fx-background-insets: 0;
-    -fx-border-color: transparent;
-    -fx-border-width: 2;
+    -fx-border-color: #82543e;
+    -fx-border-width: 1;
     -fx-border-radius: 14;
     -fx-min-height: 62;
     -fx-padding: 0 18;
@@ -36,7 +36,8 @@
 
 .login .text-field:focused,
 .login .password-field:focused {
-    -fx-border-color: #704224;
+    -fx-border-color: #4c1e09;
+    -fx-border-width: 3;
 }
 
 .login .erro {
@@ -62,5 +63,5 @@
 }
 
 .login .botao-entrar:hover { -fx-background-color: #a87856; }
-.login .botao-entrar:armed { -fx-background-color: #96673f; }
+.login .botao-entrar:armed { -fx-background-color: #704224; -fx-text-fill: #fffaf6; }
 .login .botao-entrar:focused { -fx-border-color: #54230f; }

@@ -25,17 +25,17 @@
                 <Insets left="33"/>
             </VBox.margin>
             <columnConstraints>
-                <ColumnConstraints halignment="LEFT" minWidth="-Infinity" prefWidth="66"/>
+                <ColumnConstraints halignment="LEFT" minWidth="-Infinity" prefWidth="94"/>
                 <ColumnConstraints hgrow="ALWAYS" minWidth="0"/>
             </columnConstraints>
 
-            <Label text="Usuário:" styleClass="rotulo"/>
+            <Label text="Usuário" styleClass="rotulo"/>
             <TextField fx:id="usuario" GridPane.columnIndex="1" maxWidth="Infinity"
-                       accessibleText="Usuário"/>
+                       accessibleText="Usuário, obrigatório"/>
 
-            <Label text="Senha:" styleClass="rotulo" GridPane.rowIndex="1"/>
+            <Label text="Senha" styleClass="rotulo" GridPane.rowIndex="1"/>
             <PasswordField fx:id="senha" GridPane.rowIndex="1" GridPane.columnIndex="1"
-                           maxWidth="Infinity" accessibleText="Senha"/>
+                           maxWidth="Infinity" accessibleText="Senha, obrigatória"/>
         </GridPane>
 
         <Region VBox.vgrow="ALWAYS"/>

@@ -22,7 +22,7 @@
   -fx-text-fill: #4c1e09;
 }
 .cadastro-pessoa .registro-subtitulo {
-  -fx-font-size: 13px;
+  -fx-font-size: 14px;
   -fx-text-fill: #5b463b;
 }
 
@@ -49,7 +49,7 @@
 }
 .cadastro-pessoa .registro-dica,
 .cadastro-pessoa .registro-erro {
-  -fx-font-size: 12px;
+  -fx-font-size: 14px;
 }
 .cadastro-pessoa .registro-dica {
   -fx-text-fill: #645045;
@@ -63,10 +63,10 @@
   -fx-background-color: #fffdfb;
   -fx-background-radius: 6;
   -fx-background-insets: 0;
-  -fx-border-color: #af846b;
+  -fx-border-color: #82543e;
   -fx-border-radius: 6;
   -fx-border-width: 1;
-  -fx-min-height: 38;
+  -fx-min-height: 40;
   -fx-prompt-text-fill: #715d50;
 }
 

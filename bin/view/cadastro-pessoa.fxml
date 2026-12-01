@@ -32,8 +32,8 @@
                          strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
                          content="M12 3A4 4 0 1 1 12 11A4 4 0 1 1 12 3Z M4 21V19A4 4 0 0 1 8 15H16A4 4 0 0 1 20 19V21"/>
                 <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
-                    <Label text="Nome" styleClass="registro-rotulo"/>
-                    <TextField fx:id="nome" promptText="Nome completo" accessibleText="Nome do beneficiário"/>
+                    <Label text="Nome *" styleClass="registro-rotulo"/>
+                    <TextField fx:id="nome" promptText="Nome completo" accessibleText="Nome do beneficiário, obrigatório"/>
                 </VBox>
             </HBox>
 
@@ -42,8 +42,9 @@
                          strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
                          content="M3 5H21V19H3Z M6 13A2 2 0 1 1 10 13A2 2 0 1 1 6 13Z M13 10H18 M13 14H18"/>
                 <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
-                    <Label text="CPF" styleClass="registro-rotulo"/>
-                    <TextField fx:id="cpf" promptText="11 dígitos" accessibleText="CPF do beneficiário"/>
+                    <Label text="CPF (opcional)" styleClass="registro-rotulo"/>
+                    <TextField fx:id="cpf" promptText="11 dígitos" accessibleText="CPF do beneficiário, opcional"/>
+                    <CheckBox fx:id="cpfNaoInformado" text="CPF não informado"/>
                 </VBox>
             </HBox>
 
@@ -60,7 +61,7 @@
 
             <StackPane alignment="TOP_LEFT" minHeight="34" styleClass="registro-mensagem">
                 <Label fx:id="erro" wrapText="true" maxWidth="Infinity" styleClass="registro-erro"/>
-                <Label text="Nome e CPF são obrigatórios. O CPF deve ter 11 dígitos."
+                <Label text="* Campo obrigatório. Se não puder informar o CPF, marque a opção acima."
                        visible="${erro.text == ''}" wrapText="true" styleClass="registro-dica"/>
             </StackPane>
         </VBox>

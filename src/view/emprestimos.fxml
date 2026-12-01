@@ -2,6 +2,7 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
 
 <ScrollPane fx:id="rolagemEmprestimos" fitToWidth="true" hbarPolicy="NEVER"
             styleClass="emprestimos" stylesheets="@../style/emprestimos.css"
@@ -15,29 +16,34 @@
                     <Label styleClass="page-subtitle" wrapText="true"
                            text="Gerencie beneficiários, retiradas e devoluções"/>
                 </VBox>
-                <Button onAction="#abrirCadastroPessoa" styleClass="secondary-button" text="Cadastrar pessoa"/>
-                <Button onAction="#abrirNovoEmprestimo" styleClass="primary-button" text="Novo empréstimo"/>
+                <Button onAction="#abrirCadastroPessoa" styleClass="secondary-button" text="Cadastrar pessoa">
+                    <graphic><SVGPath fill="#54230f" content="M7 2a3 3 0 1 0 0 6a3 3 0 1 0 0-6ZM1 16v-2c0-3 3-4.5 6-4.5c2.3 0 4.4.9 5.4 2.5H7c-2.2 0-4 1-4 2v2ZM14 7h2v3h3v2h-3v3h-2v-3h-3v-2h3Z"/></graphic>
+                </Button>
+                <Button onAction="#abrirNovoEmprestimo" styleClass="primary-button" text="Novo empréstimo">
+                    <graphic><SVGPath fill="#fffaf6" content="M7 1h2v6h6v2H9v6H7V9H1V7h6Z"/></graphic>
+                </Button>
             </HBox>
 
             <Label fx:id="aviso" visible="false" managed="false" wrapText="true" styleClass="aviso"/>
 
             <VBox fx:id="formulario" visible="false" managed="false" spacing="12" styleClass="table-panel">
-                <Label fx:id="tituloFormulario" styleClass="section-title"/>
+                <Label text="Adicionar ao estoque de empréstimos" styleClass="section-title"/>
 
-                <FlowPane fx:id="formEstoque" hgap="14" vgap="10">
+                <FlowPane hgap="14" vgap="10">
                     <VBox spacing="4">
-                        <Label text="Item"/>
+                        <Label text="Item *"/>
                         <ComboBox fx:id="itemEstoque" editable="true" prefWidth="225"
-                                  promptText="Selecione ou digite" accessibleText="Item para adicionar ao estoque"/>
+                                  promptText="Selecione ou digite" accessibleText="Item para adicionar ao estoque, obrigatório"/>
                     </VBox>
                     <VBox spacing="4">
-                        <Label text="Quantidade a adicionar"/>
+                        <Label text="Quantidade a adicionar *"/>
                         <TextField fx:id="quantidadeEstoque" prefWidth="145" promptText="Ex.: 5"
-                                   accessibleText="Quantidade a adicionar ao estoque"/>
+                                   accessibleText="Quantidade a adicionar ao estoque, obrigatória"/>
                         <Label fx:id="saldoEstoque" styleClass="section-subtitle"/>
                     </VBox>
                 </FlowPane>
 
+                <Label text="* Campos obrigatórios" styleClass="section-subtitle"/>
                 <Label fx:id="erroFormulario" visible="false" managed="false" wrapText="true" styleClass="erro"/>
                 <HBox spacing="9">
                     <Button text="Cancelar" onAction="#cancelarFormulario" styleClass="secondary-button"/>
@@ -45,57 +51,93 @@
                 </HBox>
             </VBox>
 
-            <GridPane hgap="14">
-                <columnConstraints>
-                    <ColumnConstraints percentWidth="33.33"/>
-                    <ColumnConstraints percentWidth="33.33"/>
-                    <ColumnConstraints percentWidth="33.34"/>
-                </columnConstraints>
-                <VBox spacing="5" styleClass="summary-card">
-                    <Label styleClass="summary-title" text="Empréstimos ativos"/>
-                    <Label fx:id="totalAtivos" styleClass="summary-number" text="—"/>
-                    <Label styleClass="summary-caption" text="em andamento"/>
-                </VBox>
-                <VBox GridPane.columnIndex="1" spacing="5" styleClass="summary-card">
-                    <Label styleClass="summary-title" text="Ativos de 4 a 7 dias"/>
-                    <Label fx:id="totalProximos" styleClass="summary-number" text="—"/>
-                    <Label styleClass="summary-caption" text="em acompanhamento"/>
-                </VBox>
-                <VBox GridPane.columnIndex="2" spacing="5" styleClass="summary-card,summary-warning">
-                    <Label styleClass="summary-title" text="Ativos há mais de 7 dias"/>
-                    <Label fx:id="totalMaisSete" styleClass="summary-number" text="—"/>
-                    <Label styleClass="summary-caption" text="precisam de acompanhamento"/>
-                </VBox>
-            </GridPane>
-
-            <VBox spacing="14" styleClass="table-panel">
-                <HBox spacing="12" alignment="CENTER_LEFT">
-                    <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
-                        <Label styleClass="section-title" text="Empréstimos ativos"/>
-                        <Label styleClass="section-subtitle" wrapText="true"
-                               text="Acompanhe os prazos e registre devoluções."/>
+            <TabPane fx:id="abasEmprestimos" tabClosingPolicy="UNAVAILABLE" styleClass="abas-emprestimos">
+                <Tab text="Empréstimos ativos">
+                    <VBox spacing="14" styleClass="conteudo-aba-emprestimos">
+                        <GridPane hgap="18">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.34"/>
+                            </columnConstraints>
+                            <VBox spacing="5" styleClass="summary-card">
+                                <Label styleClass="summary-title" text="Empréstimos ativos"/>
+                                <Label fx:id="totalAtivos" styleClass="summary-number" text="—"/>
+                                <Label styleClass="summary-caption" text="em andamento"/>
+                            </VBox>
+                            <VBox GridPane.columnIndex="1" spacing="5" styleClass="summary-card">
+                                <Label styleClass="summary-title" text="Ativos de 4 a 7 dias"/>
+                                <Label fx:id="totalProximos" styleClass="summary-number" text="—"/>
+                                <Label styleClass="summary-caption" text="em acompanhamento"/>
+                            </VBox>
+                            <VBox GridPane.columnIndex="2" spacing="5" styleClass="summary-card,summary-warning">
+                                <Label styleClass="summary-title" text="Ativos há mais de 7 dias"/>
+                                <Label fx:id="totalMaisSete" styleClass="summary-number" text="—"/>
+                                <Label styleClass="summary-caption" text="precisam de acompanhamento"/>
+                            </VBox>
+                        </GridPane>
+                        <VBox spacing="14" styleClass="table-panel">
+                            <HBox spacing="12" alignment="CENTER_LEFT">
+                                <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="section-title" text="Empréstimos ativos"/>
+                                    <Label styleClass="section-subtitle" wrapText="true"
+                                           text="Selecione uma linha e pressione Enter para registrar a devolução."/>
+                                </VBox>
+                                <Button onAction="#abrirEstoque" styleClass="secondary-button" text="Estoque de empréstimos"/>
+                            </HBox>
+                            <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
+                                <Label text="Buscar" styleClass="section-subtitle"/>
+                                <TextField fx:id="campoBusca" prefWidth="230" promptText="Nome, CPF ou item"
+                                           accessibleText="Buscar empréstimo por nome, CPF ou item" styleClass="search-field"/>
+                                <Label text="Situação" styleClass="section-subtitle"/>
+                                <ComboBox fx:id="filtroSituacao" prefWidth="155" accessibleText="Filtrar empréstimos por situação"
+                                          styleClass="filter-combo"/>
+                            </FlowPane>
+                            <TableView fx:id="tabelaEmprestimos" prefHeight="330"
+                                       styleClass="loans-table,tabela-ativos" accessibleText="Tabela de empréstimos ativos"
+                                       accessibleHelp="Selecione um empréstimo e pressione Enter para registrar a devolução.">
+                                <columns>
+                                    <TableColumn fx:id="colunaBeneficiario" minWidth="135" prefWidth="195" text="Beneficiário"/>
+                                    <TableColumn fx:id="colunaItem" minWidth="104" prefWidth="144" text="Item"/>
+                                    <TableColumn fx:id="colunaRetirada" minWidth="90" prefWidth="104" text="Retirada"/>
+                                    <TableColumn fx:id="colunaTempo" minWidth="64" prefWidth="77" text="Tempo"/>
+                                    <TableColumn fx:id="colunaSituacao" minWidth="106" prefWidth="133" text="Situação"/>
+                                    <TableColumn fx:id="colunaAcao" minWidth="166" prefWidth="172" text="Ação" sortable="false"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
                     </VBox>
-                    <Button onAction="#abrirEstoque" styleClass="secondary-button" text="Estoque de empréstimos"/>
-                </HBox>
-                <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
-                    <TextField fx:id="campoBusca" prefWidth="225" promptText="Nome, CPF ou item"
-                               accessibleText="Buscar empréstimo por nome, CPF ou item" styleClass="search-field"/>
-                    <Label text="Situação"/>
-                    <ComboBox fx:id="filtroSituacao" prefWidth="155" accessibleText="Filtrar empréstimos por situação"
-                              styleClass="filter-combo"/>
-                </FlowPane>
-                <TableView fx:id="tabelaEmprestimos" prefHeight="330"
-                           styleClass="loans-table" accessibleText="Tabela de empréstimos ativos">
-                    <columns>
-                        <TableColumn fx:id="colunaBeneficiario" minWidth="135" prefWidth="195" text="Beneficiário"/>
-                        <TableColumn fx:id="colunaItem" minWidth="104" prefWidth="144" text="Item"/>
-                        <TableColumn fx:id="colunaRetirada" minWidth="90" prefWidth="104" text="Retirada"/>
-                        <TableColumn fx:id="colunaTempo" minWidth="64" prefWidth="77" text="Tempo"/>
-                        <TableColumn fx:id="colunaSituacao" minWidth="106" prefWidth="133" text="Situação"/>
-                        <TableColumn fx:id="colunaAcao" minWidth="126" prefWidth="148" text="Ação" sortable="false"/>
-                    </columns>
-                </TableView>
-            </VBox>
+                </Tab>
+
+                <Tab fx:id="abaPessoas" text="Pessoas cadastradas">
+                    <VBox styleClass="conteudo-aba-emprestimos">
+                        <VBox spacing="12" styleClass="table-panel">
+                            <HBox spacing="12" alignment="CENTER_LEFT">
+                                <Label text="Pessoas cadastradas" styleClass="section-title"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="totalPessoas" styleClass="section-subtitle" wrapText="true"/>
+                            </HBox>
+                            <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT" rowValignment="CENTER">
+                                <Label text="Buscar pessoa" styleClass="section-subtitle"/>
+                                <TextField fx:id="campoBuscaPessoa" prefWidth="270"
+                                           promptText="Nome, CPF ou nº do cadastro"
+                                           accessibleText="Buscar pessoa por nome, CPF ou número do cadastro"
+                                           accessibleHelp="Você pode informar o CPF completo ou os quatro últimos dígitos."/>
+                                <Button text="Limpar busca" onAction="#limparBuscaPessoa" styleClass="secondary-button"/>
+                            </FlowPane>
+                            <TableView fx:id="tabelaPessoas" prefHeight="330" styleClass="loans-table"
+                                       accessibleText="Tabela de pessoas cadastradas">
+                                <columns>
+                                    <TableColumn fx:id="colunaCadastro" text="Nº do cadastro" minWidth="94" prefWidth="120"/>
+                                    <TableColumn fx:id="colunaNomePessoa" text="Nome" minWidth="175" prefWidth="295"/>
+                                    <TableColumn fx:id="colunaCpfPessoa" text="CPF" minWidth="120" prefWidth="145"/>
+                                    <TableColumn fx:id="colunaTelefonePessoa" text="Telefone" minWidth="130" prefWidth="180"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </VBox>
+                </Tab>
+            </TabPane>
         </VBox>
     </StackPane>
 </ScrollPane>

@@ -111,12 +111,13 @@
                             <Label text="Relatório mensal de doações" styleClass="titulo-secao" wrapText="true"/>
                             <Label text="Consulte entradas, saídas, atendimentos e totais." styleClass="descricao" wrapText="true"/>
                             <FlowPane rowValignment="CENTER" hgap="12" vgap="9">
-                                <Label text="Mês"/>
-                                <ComboBox fx:id="mesRelatorio" accessibleText="Mês do relatório" prefWidth="148"/>
-                                <Label text="Ano"/>
-                                <ComboBox fx:id="anoRelatorio" accessibleText="Ano do relatório" prefWidth="94"/>
+                                <Label text="Mês *"/>
+                                <ComboBox fx:id="mesRelatorio" accessibleText="Mês do relatório, obrigatório" prefWidth="148"/>
+                                <Label text="Ano *"/>
+                                <ComboBox fx:id="anoRelatorio" accessibleText="Ano do relatório, obrigatório" prefWidth="94"/>
                                 <Button text="Gerar relatório" onAction="#gerarRelatorio" styleClass="acao-doacao,primaria"/>
                             </FlowPane>
+                            <Label text="* Campos obrigatórios" styleClass="descricao"/>
                         </VBox>
 
                     </VBox>
@@ -129,14 +130,14 @@
                 <Label fx:id="tituloRelatorio" wrapText="true" styleClass="titulo-secao"/>
                 <Label text="Entradas por categoria" styleClass="rotulo-doacao"/>
                 <Label fx:id="resumoEntradas" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="descricao"/>
-                <Label text="Observações e descartes" styleClass="rotulo-doacao"/>
+                <Label text="Observações e descartes (opcional)" styleClass="rotulo-doacao"/>
                 <TextArea fx:id="observacoesEntradas" promptText="Anote os descartes ou ocorrências do período."
                           accessibleText="Observações e descartes" wrapText="true" prefRowCount="3" minHeight="-Infinity"/>
                 <Separator/>
                 <Label text="Saídas por dia" styleClass="rotulo-doacao"/>
                 <Label fx:id="resumoSaidas" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="descricao"/>
                 <Label fx:id="resumoSaldo" wrapText="true" styleClass="rotulo-doacao"/>
-                <Label text="Ações externas e outras observações" styleClass="rotulo-doacao"/>
+                <Label text="Ações externas e outras observações (opcional)" styleClass="rotulo-doacao"/>
                 <TextArea fx:id="observacoesAcoes" promptText="Anote as ações externas ou outros acontecimentos."
                           accessibleText="Ações externas e outras observações" wrapText="true" prefRowCount="3" minHeight="-Infinity"/>
                 <Label fx:id="estadoAnotacoes" wrapText="true" styleClass="descricao"/>

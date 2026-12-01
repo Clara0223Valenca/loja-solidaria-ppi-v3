@@ -8,21 +8,14 @@
 .painel { -fx-background-color: #f4dcc5; }
 
 .cabecalho {
-    -fx-background-color: -creme;
-    -fx-padding: 7 24;
-    -fx-pref-height: 74;
+    -fx-background-color: #fffaf6;
+    -fx-border-color: transparent transparent #e8d2c1 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 10 34;
+    -fx-pref-height: 70;
 }
 
-.logo {
-    -fx-pref-width: 48;
-    -fx-pref-height: 48;
-    -fx-background-image: url("../assets/logo.png");
-    -fx-background-size: contain;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-}
-
-.barra-nav { -fx-spacing: 12; }
+.barra-nav { -fx-spacing: 18; }
 
 .nav, .perfil, .voltar {
     -fx-background-color: transparent;
@@ -38,19 +31,34 @@
     -fx-graphic-text-gap: 9;
 }
 
-.perfil { -fx-alignment: center; }
+.cabecalho .nav {
+    -fx-background-radius: 9;
+    -fx-border-radius: 9;
+    -fx-padding: 8 14;
+    -fx-text-fill: #76513f;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-graphic-text-gap: 8;
+}
+
+.cabecalho .perfil {
+    -fx-alignment: center;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-padding: 2 4;
+}
 .perfil > .label { -fx-padding: 0; }
 .perfil > .arrow-button { -fx-padding: 0; }
 .perfil > .arrow-button > .arrow { -fx-background-color: transparent; -fx-padding: 0; }
 
 .nav:hover, .perfil:hover, .perfil:showing, .voltar:hover {
-    -fx-background-color: #f4e3d4;
+    -fx-background-color: #f2e4d8;
 }
 
 .nav:armed, .perfil:armed, .voltar:armed { -fx-background-color: #edd5c0; }
-.nav:selected { -fx-background-color: -marrom; -fx-text-fill: -creme; }
-.nav:selected:hover { -fx-background-color: #633018; }
-.nav:selected:armed { -fx-background-color: #3d1807; }
+.cabecalho .nav:selected { -fx-background-color: #54230f; -fx-text-fill: #fffaf6; }
+.cabecalho .nav:selected:hover { -fx-background-color: #71351d; }
+.cabecalho .nav:selected:armed { -fx-background-color: #3d1807; }
 .nav:selected .icone { -fx-fill: -creme; }
 
 .nav:focused, .perfil:focused, .voltar:focused { -fx-border-color: -borda; }
@@ -110,21 +118,14 @@
 .atalho:focused { -fx-border-color: -marrom; -fx-border-width: 3; }
 
 /* Medidas da referência para janelas amplas. */
-.painel:amplo .cabecalho { -fx-padding: 7 42; -fx-pref-height: 105; }
-.painel:amplo .barra-nav { -fx-spacing: 39; }
-.painel:amplo .logo { -fx-pref-width: 60; -fx-pref-height: 60; }
-
-.painel:amplo .nav {
-    -fx-background-radius: 29;
-    -fx-border-radius: 29;
-    -fx-min-height: 86;
-    -fx-padding: 8 20;
-    -fx-font-size: 32px;
-    -fx-graphic-text-gap: 20;
+.painel:amplo .cabecalho { -fx-padding: 10 42; -fx-pref-height: 82; }
+.painel:amplo .barra-nav { -fx-spacing: 30; }
+.painel:amplo .cabecalho .nav {
+    -fx-padding: 10 18;
+    -fx-font-size: 20px;
+    -fx-graphic-text-gap: 12;
 }
-
-.painel:amplo .nav .escala-icone { -fx-scale-x: 1.791667; -fx-scale-y: 1.791667; }
-.painel:amplo .perfil .escala-icone { -fx-scale-x: 1.724138; -fx-scale-y: 1.724138; }
+.painel:amplo .cabecalho .nav .escala-icone { -fx-scale-x: 1.15; -fx-scale-y: 1.15; }
 .painel:amplo .margens { -fx-padding: 78 34 60 34; }
 .painel:amplo .introducao { -fx-padding: 14 0 0 0; }
 .painel:amplo .conteudo { -fx-spacing: 68; }

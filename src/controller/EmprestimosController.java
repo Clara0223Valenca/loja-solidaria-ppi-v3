@@ -9,8 +9,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Supplier;
 
+import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -19,17 +19,21 @@ import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.FlowPane;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 import model.Beneficiario;
 import model.Emprestimo;
 import model.dao.BeneficiarioDAO;
@@ -43,7 +47,6 @@ public class EmprestimosController {
     private static final String FXML_CADASTRO_PESSOA = "/view/cadastro-pessoa.fxml";
     private static final String FXML_NOVO_EMPRESTIMO = "/view/registro-emprestimo.fxml";
 
-    private enum Formulario { ESTOQUE }
 
     private enum Situacao {
         TODAS("Todas"),
@@ -66,12 +69,14 @@ public class EmprestimosController {
     // Campos dos diálogos (injetados pelo FXMLLoader a partir dos fx:id dos FXML).
     private static final class FormPessoa {
         @FXML private TextField nome, cpf, telefone;
+        @FXML private CheckBox cpfNaoInformado;
         @FXML private Label erro;
         @FXML private ButtonType salvar;
     }
 
     private static final class FormEmprestimo {
-        @FXML private TextField cpf, quantidade;
+        @FXML private TextField buscaPessoa, quantidade;
+        @FXML private ComboBox<Beneficiario> pessoa;
         @FXML private ComboBox<String> item;
         @FXML private Label saldo, erro;
         @FXML private ButtonType salvar;
@@ -79,12 +84,10 @@ public class EmprestimosController {
 
     @FXML private ScrollPane rolagemEmprestimos;
     @FXML private Label aviso;
-    @FXML private Label tituloFormulario;
     @FXML private Label erroFormulario;
     @FXML private Label saldoEstoque;
 
     @FXML private VBox formulario;
-    @FXML private FlowPane formEstoque;
 
     @FXML private ComboBox<String> itemEstoque;
     @FXML private TextField quantidadeEstoque;
@@ -102,28 +105,65 @@ public class EmprestimosController {
     @FXML private TableColumn<Emprestimo, Situacao> colunaSituacao;
     @FXML private TableColumn<Emprestimo, Emprestimo> colunaAcao;
 
+    @FXML private TabPane abasEmprestimos;
+    @FXML private Tab abaPessoas;
+    @FXML private TextField campoBuscaPessoa;
+    @FXML private TableView<Beneficiario> tabelaPessoas;
+    @FXML private TableColumn<Beneficiario, Integer> colunaCadastro;
+    @FXML private TableColumn<Beneficiario, String> colunaNomePessoa, colunaCpfPessoa, colunaTelefonePessoa;
+    @FXML private Label totalPessoas;
+
     private final EmprestimoDAO emprestimos = new EmprestimoDAO();
     private final BeneficiarioDAO beneficiarios = new BeneficiarioDAO();
     private List<Emprestimo> ativos = List.of();
+    private List<Beneficiario> pessoas = List.of();
     private Map<String, Integer> estoque = Map.of();
-    private Formulario formularioAtual;
 
     @FXML
     private void initialize() {
+        tabelaPessoas.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        tabelaPessoas.setPlaceholder(new Label("Nenhuma pessoa encontrada."));
+        colunaCadastro.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getId()));
+        colunaNomePessoa.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getNome()));
+        colunaCpfPessoa.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(cpfParaExibir(c.getValue())));
+        colunaTelefonePessoa.setCellValueFactory(c -> {
+            String telefone = c.getValue().getTelefone();
+            return new ReadOnlyObjectWrapper<>(telefone == null || telefone.isBlank() ? "Não informado" : telefone);
+        });
+        campoBuscaPessoa.textProperty().addListener((obs, anterior, atual) -> filtrarPessoas());
+
+        abasEmprestimos.getTabs().forEach(aba ->
+                aba.getContent().managedProperty().bind(aba.selectedProperty()));
+        abasEmprestimos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, atual) -> {
+            cancelarFormulario();
+            mensagem(aviso, "");
+            rolagemEmprestimos.setVvalue(0);
+            if (atual == abaPessoas) {
+                try {
+                    atualizarPessoas();
+                } catch (IllegalStateException e) {
+                    mensagem(aviso, e.getMessage());
+                }
+            }
+        });
+
         tabelaEmprestimos.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         tabelaEmprestimos.setPlaceholder(new Label("Nenhum empréstimo ativo para os filtros escolhidos."));
+        tabelaEmprestimos.setOnKeyPressed(evento -> {
+            Emprestimo selecionado = tabelaEmprestimos.getSelectionModel().getSelectedItem();
+            if (evento.getCode() == KeyCode.ENTER && selecionado != null) {
+                evento.consume();
+                confirmarDevolucao(selecionado);
+            }
+        });
         filtroSituacao.getItems().setAll(Situacao.values());
         filtroSituacao.setValue(Situacao.TODAS);
         campoBusca.textProperty().addListener((obs, antigo, atual) -> filtrarEmprestimos());
         filtroSituacao.valueProperty().addListener((obs, antigo, atual) -> filtrarEmprestimos());
         itemEstoque.getEditor().textProperty().addListener((obs, antigo, atual) -> atualizarSaldoEstoque());
 
-        colunaBeneficiario.setCellValueFactory(c -> {
-            Emprestimo emprestimo = c.getValue();
-            String cpf = emprestimo.getCpf();
-            String finalCpf = cpf == null || cpf.length() < 4 ? "" : " · CPF final " + cpf.substring(cpf.length() - 4);
-            return new ReadOnlyObjectWrapper<>(emprestimo.getNome() + finalCpf);
-        });
+        colunaBeneficiario.setCellValueFactory(c ->
+                new ReadOnlyObjectWrapper<>(identificarPessoa(c.getValue().getBeneficiario())));
         colunaItem.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(
                 c.getValue().getCategoria() + " · " + c.getValue().getQuantidade()));
         colunaRetirada.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getData()));
@@ -169,6 +209,9 @@ public class EmprestimosController {
         rolagemEmprestimos.setVvalue(0);
         try {
             atualizarDados();
+            if (abaPessoas.isSelected()) {
+                atualizarPessoas();
+            }
             return true;
         } catch (IllegalStateException e) {
             mensagem(aviso, e.getMessage());
@@ -179,20 +222,51 @@ public class EmprestimosController {
     @FXML
     private void abrirCadastroPessoa() {
         FormPessoa f = new FormPessoa();
-        DialogPane painel = carregar(FXML_CADASTRO_PESSOA, f);
-        mostrarDialogo(painel, f.salvar, f.erro,
-                () -> salvarPessoa(f.nome.getText().strip(), f.cpf.getText(), f.telefone.getText().strip()));
+        try {
+            DialogPane painel = carregar(FXML_CADASTRO_PESSOA, f);
+            f.cpf.disableProperty().bind(f.cpfNaoInformado.selectedProperty());
+            mostrarDialogo(painel, f.salvar, f.erro, f.nome, "Beneficiário cadastrado.",
+                    () -> salvarPessoa(f.nome.getText().strip(), f.cpf.getText(),
+                            f.cpfNaoInformado.isSelected(), f.telefone.getText().strip()));
+        } catch (IllegalStateException e) {
+            mensagem(aviso, e.getMessage());
+        }
     }
 
     @FXML
     void abrirNovoEmprestimo() {
         FormEmprestimo f = new FormEmprestimo();
-        DialogPane painel = carregar(FXML_NOVO_EMPRESTIMO, f);
-        f.item.getItems().setAll(estoque.keySet());
-        f.item.valueProperty().addListener((obs, antigo, atual) ->
-                f.saldo.setText("Quantidade disponível: " + estoque.getOrDefault(atual, 0)));
-        mostrarDialogo(painel, f.salvar, f.erro,
-                () -> salvarEmprestimo(f.cpf.getText(), f.item.getValue(), f.quantidade.getText()));
+        try {
+            DialogPane painel = carregar(FXML_NOVO_EMPRESTIMO, f);
+            f.pessoa.setConverter(new StringConverter<>() {
+                @Override public String toString(Beneficiario pessoa) {
+                    return pessoa == null ? "" : identificarPessoa(pessoa);
+                }
+
+                @Override public Beneficiario fromString(String texto) {
+                    return null;
+                }
+            });
+            List<Beneficiario> cadastrados = beneficiarios.listarTodos();
+            filtrarPessoasNoDialogo(f, cadastrados);
+            f.buscaPessoa.textProperty().addListener((obs, anterior, atual) ->
+                    filtrarPessoasNoDialogo(f, cadastrados));
+            f.buscaPessoa.setOnKeyPressed(evento -> {
+                if (evento.getCode() == KeyCode.DOWN && !f.pessoa.isDisabled()) {
+                    f.pessoa.requestFocus();
+                    f.pessoa.show();
+                    evento.consume();
+                }
+            });
+            f.item.getItems().setAll(estoque.keySet());
+            f.item.valueProperty().addListener((obs, antigo, atual) -> f.saldo.setText(atual == null
+                    ? "* Campos obrigatórios. Selecione o item para ver o saldo."
+                    : "* Campos obrigatórios. Quantidade disponível: " + estoque.getOrDefault(atual, 0)));
+            mostrarDialogo(painel, f.salvar, f.erro, f.buscaPessoa, "Empréstimo registrado.",
+                    () -> salvarEmprestimo(f.pessoa.getValue(), f.item.getValue(), f.quantidade.getText()));
+        } catch (IllegalStateException e) {
+            mensagem(aviso, e.getMessage());
+        }
     }
 
     @FXML
@@ -201,7 +275,11 @@ public class EmprestimosController {
         itemEstoque.getEditor().clear();
         quantidadeEstoque.clear();
         atualizarSaldoEstoque();
-        abrirFormulario(Formulario.ESTOQUE, "Adicionar ao estoque de empréstimos", itemEstoque);
+        mensagem(aviso, "");
+        mensagem(erroFormulario, "");
+        exibir(formulario, true);
+        rolagemEmprestimos.setVvalue(0);
+        itemEstoque.requestFocus();
     }
 
     private DialogPane carregar(String recurso, Object controle) {
@@ -214,55 +292,43 @@ public class EmprestimosController {
         }
     }
 
-    // Mantém o diálogo aberto e mostra o erro dentro dele quando a validação falha.
-    private void mostrarDialogo(DialogPane painel, ButtonType salvar, Label erro, Supplier<String> acao) {
+    // O clique em Salvar só fecha a caixa quando a gravação é concluída.
+    private void mostrarDialogo(DialogPane painel, ButtonType salvar, Label erro,
+            Node primeiroCampo, String mensagemSucesso, Runnable acao) {
         Dialog<ButtonType> dialogo = new Dialog<>();
         dialogo.setDialogPane(painel);
+        BotoesDialogo.manterOrdemDeclarada(painel);
         dialogo.initOwner(rolagemEmprestimos.getScene().getWindow());
-        String[] sucesso = new String[1];
+        dialogo.setTitle(painel.getHeaderText());
+        dialogo.setOnShown(evento -> Platform.runLater(primeiroCampo::requestFocus));
         painel.lookupButton(salvar).addEventFilter(ActionEvent.ACTION, evento -> {
             try {
-                sucesso[0] = acao.get();
+                acao.run();
             } catch (IllegalArgumentException | IllegalStateException e) {
                 erro.setText(e.getMessage());
                 evento.consume();
             }
         });
-        dialogo.showAndWait();
-        if (sucesso[0] != null) {
-            concluir(sucesso[0]);
+        if (dialogo.showAndWait().orElse(ButtonType.CANCEL) == salvar) {
+            concluir(mensagemSucesso);
         }
-    }
-
-    private void abrirFormulario(Formulario tela, String titulo, Node foco) {
-        formularioAtual = tela;
-        tituloFormulario.setText(titulo);
-        mensagem(aviso, "");
-        mensagem(erroFormulario, "");
-        exibir(formEstoque, tela == Formulario.ESTOQUE);
-        exibir(formulario, true);
-        rolagemEmprestimos.setVvalue(0);
-        foco.requestFocus();
     }
 
     @FXML
     private void cancelarFormulario() {
-        formularioAtual = null;
         exibir(formulario, false);
         mensagem(erroFormulario, "");
     }
 
     @FXML
     private void salvarFormulario() {
-        if (formularioAtual == null) {
+        if (!formulario.isVisible()) {
             return;
         }
 
         String sucesso;
         try {
-            sucesso = switch (formularioAtual) {
-                case ESTOQUE -> salvarEstoque();
-            };
+            sucesso = salvarEstoque();
         } catch (IllegalArgumentException | IllegalStateException e) {
             mensagem(erroFormulario, e.getMessage());
             return;
@@ -272,16 +338,15 @@ public class EmprestimosController {
         concluir(sucesso);
     }
 
-    private String salvarPessoa(String nome, String cpfTexto, String telefone) {
-        String cpf = cpfValido(cpfTexto);
-
+    private void salvarPessoa(String nome, String cpfTexto, boolean cpfNaoInformado, String telefone) {
         if (nome.isEmpty() || nome.length() > 150) {
             throw new IllegalArgumentException("Informe o nome do beneficiário, com até 150 caracteres.");
         }
         if (telefone.length() > 20) {
             throw new IllegalArgumentException("Informe um telefone com até 20 caracteres.");
         }
-        if (beneficiarios.buscarPorCpf(cpf) != null) {
+        String cpf = cpfNaoInformado ? null : cpfValido(cpfTexto);
+        if (cpf != null && beneficiarios.buscarPorCpf(cpf) != null) {
             throw new IllegalArgumentException("Já existe um beneficiário com este CPF.");
         }
 
@@ -294,25 +359,20 @@ public class EmprestimosController {
             throw new IllegalStateException(
                     "Não foi possível confirmar o cadastro. Verifique se o CPF já foi registrado.");
         }
-        return "Beneficiário cadastrado.";
     }
 
-    private String salvarEmprestimo(String cpfTexto, String item, String quantidadeTexto) {
-        String cpf = cpfValido(cpfTexto);
-        int quantidade = quantidadePositiva(quantidadeTexto);
+    private void salvarEmprestimo(Beneficiario pessoa, String item, String quantidadeTexto) {
+        if (pessoa == null) {
+            throw new IllegalArgumentException("Selecione um beneficiário cadastrado.");
+        }
         if (item == null) {
             throw new IllegalArgumentException("Selecione o item do empréstimo.");
         }
-
-        Beneficiario pessoa = beneficiarios.buscarPorCpf(cpf);
-        if (pessoa == null) {
-            throw new IllegalArgumentException("Beneficiário não encontrado. Confira o CPF ou cadastre a pessoa.");
-        }
+        int quantidade = quantidadePositiva(quantidadeTexto);
         Emprestimo emprestimo = new Emprestimo(pessoa, true, LocalDate.now());
         emprestimo.setCategoria(item);
         emprestimo.setQuantidade(quantidade);
         emprestimos.registrarNovoEmprestimo(emprestimo);
-        return "Empréstimo registrado.";
     }
 
     private String salvarEstoque() {
@@ -329,9 +389,10 @@ public class EmprestimosController {
         Alert confirmar = new Alert(Alert.AlertType.CONFIRMATION);
         confirmar.setTitle("Registrar devolução");
         confirmar.setHeaderText("Confirmar devolução");
-        confirmar.setContentText(emprestimo.getNome() + "\n" + emprestimo.getCategoria()
+        confirmar.setContentText(identificarPessoa(emprestimo.getBeneficiario()) + "\n" + emprestimo.getCategoria()
                 + " · Quantidade: " + emprestimo.getQuantidade());
-        confirmar.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
+        confirmar.getButtonTypes().setAll(ButtonType.CANCEL, ButtonType.OK);
+        BotoesDialogo.manterOrdemDeclarada(confirmar.getDialogPane());
         confirmar.initOwner(rolagemEmprestimos.getScene().getWindow());
         if (confirmar.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
             return;
@@ -348,6 +409,9 @@ public class EmprestimosController {
     private void concluir(String sucesso) {
         try {
             atualizarDados();
+            if (abaPessoas.isSelected()) {
+                atualizarPessoas();
+            }
             mensagem(aviso, sucesso);
         } catch (IllegalStateException e) {
             mensagem(aviso, sucesso + " " + e.getMessage());
@@ -372,6 +436,75 @@ public class EmprestimosController {
         totalMaisSete.setText(Long.toString(ativos.stream()
                 .filter(emprestimo -> situacao(emprestimo) == Situacao.MAIS_DE_SETE).count()));
         filtrarEmprestimos();
+    }
+
+    private void atualizarPessoas() {
+        pessoas = beneficiarios.listarTodos();
+        filtrarPessoas();
+    }
+
+    private void filtrarPessoas() {
+        List<Beneficiario> resultados = buscarPessoas(pessoas, campoBuscaPessoa.getText());
+        tabelaPessoas.getItems().setAll(resultados);
+        tabelaPessoas.sort();
+        int total = resultados.size();
+        totalPessoas.setText(total + (total == 1 ? " pessoa encontrada" : " pessoas encontradas"));
+    }
+
+    @FXML
+    private void limparBuscaPessoa() {
+        campoBuscaPessoa.clear();
+        campoBuscaPessoa.requestFocus();
+    }
+
+    private static void filtrarPessoasNoDialogo(FormEmprestimo form, List<Beneficiario> cadastrados) {
+        List<Beneficiario> resultados = buscarPessoas(cadastrados, form.buscaPessoa.getText());
+        form.pessoa.getItems().setAll(resultados);
+        form.pessoa.getSelectionModel().clearSelection();
+        form.pessoa.setValue(null);
+        form.pessoa.setDisable(resultados.isEmpty());
+        if (cadastrados.isEmpty()) {
+            form.pessoa.setPromptText("Cadastre uma pessoa primeiro");
+        } else if (resultados.isEmpty()) {
+            form.pessoa.setPromptText("Nenhum cadastro encontrado");
+        } else {
+            form.pessoa.setPromptText("Selecione um cadastro");
+        }
+    }
+
+    private static List<Beneficiario> buscarPessoas(List<Beneficiario> cadastrados, String texto) {
+        String busca = normalizar(texto == null ? "" : texto);
+        String digitos = limparCpf(busca);
+        boolean buscaNumerica = digitos.matches("\\d+");
+        return cadastrados.stream()
+                .filter(pessoa -> normalizar(pessoa.getNome()).contains(busca)
+                        || (buscaNumerica && (Integer.toString(pessoa.getId()).equals(digitos)
+                                || correspondeCpf(pessoa.getCpf(), digitos))))
+                .toList();
+    }
+
+    private static boolean correspondeCpf(String cpf, String busca) {
+        if (cpf == null) {
+            return false;
+        }
+        String digitos = limparCpf(cpf);
+        return digitos.equals(busca) || (busca.length() == 4 && digitos.endsWith(busca));
+    }
+
+    private static String cpfParaExibir(Beneficiario pessoa) {
+        String cpf = pessoa.getCpf();
+        if (cpf == null || cpf.isBlank()) {
+            return "Não informado";
+        }
+        String digitos = limparCpf(cpf);
+        return digitos.matches("\\d{11}")
+                ? digitos.substring(0, 3) + "." + digitos.substring(3, 6) + "."
+                        + digitos.substring(6, 9) + "-" + digitos.substring(9)
+                : cpf;
+    }
+
+    private static String identificarPessoa(Beneficiario pessoa) {
+        return pessoa.getNome() + " · cadastro " + pessoa.getId();
     }
 
     private void filtrarEmprestimos() {
@@ -422,6 +555,9 @@ public class EmprestimosController {
 
     private static String cpfValido(String texto) {
         String cpf = limparCpf(texto);
+        if (cpf.isEmpty() || cpf.matches("0+")) {
+            throw new IllegalArgumentException("Informe o CPF ou marque CPF não informado.");
+        }
         if (!cpf.matches("\\d{11}")) {
             throw new IllegalArgumentException("Informe um CPF com 11 dígitos.");
         }
