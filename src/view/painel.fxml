@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.Group?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:id="raizPainel"
-            fx:controller="controller.PainelController"
-            styleClass="painel" stylesheets="@../style/painel.css">
+<BorderPane fx:id="raizPainel" styleClass="painel" stylesheets="@../style/painel.css" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/27.0.1.1" fx:controller="controller.PainelController">
     <top>
-        <fx:include fx:id="cabecalho" source="cabecalho.fxml"/>
+        <fx:include fx:id="cabecalho" source="cabecalho.fxml" />
     </top>
 
     <center>
@@ -18,18 +24,15 @@
                 <StackPane alignment="TOP_CENTER" styleClass="margens">
                     <VBox maxWidth="1590" styleClass="conteudo">
                         <HBox alignment="TOP_LEFT" spacing="16">
-                            <VBox spacing="6" minWidth="0"
-                                  styleClass="introducao" HBox.hgrow="ALWAYS">
-                                <Label text="PAINEL INICIAL" styleClass="sobretitulo"/>
-                                <Label text="Loja Solidária Irmã Dulce" wrapText="true"
-                                       styleClass="titulo-painel"/>
+                            <VBox minWidth="0" spacing="6" styleClass="introducao" HBox.hgrow="ALWAYS">
+                                <Label styleClass="sobretitulo" text="PAINEL INICIAL" />
+                                <Label styleClass="titulo-painel" text="Loja Solidária Irmã Dulce" wrapText="true" />
                             </VBox>
-                            <Label fx:id="dataAtual" text="21 de novembro de 2026" styleClass="data">
+                            <Label fx:id="dataAtual" styleClass="data" text="21 de novembro de 2026">
                                 <graphic>
                                     <Group mouseTransparent="true">
                                         <Group styleClass="escala-icone">
-                                            <SVGPath styleClass="icone" fill="#222222" scaleX="0.8" scaleY="0.8"
-                                                     content="M2 4H5V2H7V4H17V2H19V4H22V22H2ZM4 6V8H20V6ZM4 10V20H20V10ZM7 12H9V14H7ZM11 12H13V14H11ZM15 12H17V14H15ZM7 16H9V18H7ZM11 16H13V18H11ZM15 16H17V18H15Z"/>
+                                            <SVGPath content="M2 4H5V2H7V4H17V2H19V4H22V22H2ZM4 6V8H20V6ZM4 10V20H20V10ZM7 12H9V14H7ZM11 12H13V14H11ZM15 12H17V14H15ZM7 16H9V18H7ZM11 16H13V18H11ZM15 16H17V18H15Z" fill="#222222" scaleX="0.8" scaleY="0.8" styleClass="icone" />
                                         </Group>
                                     </Group>
                                 </graphic>
@@ -38,112 +41,99 @@
 
                         <VBox styleClass="cartao">
                             <VBox spacing="4">
-                                <Label text="Ações rápidas" styleClass="titulo-secao"/>
-                                <Label text="Escolha uma tarefa para começar" styleClass="descricao"/>
+                                <Label styleClass="titulo-secao" text="Ações rápidas" />
+                                <Label styleClass="descricao" text="Escolha uma tarefa para começar" />
                             </VBox>
 
                             <GridPane styleClass="grade">
                                 <columnConstraints>
-                                    <ColumnConstraints percentWidth="50"/>
-                                    <ColumnConstraints percentWidth="50"/>
+                                    <ColumnConstraints percentWidth="50" />
+                                    <ColumnConstraints percentWidth="50" />
                                 </columnConstraints>
 
-                                <Button onAction="#registrarEntrada" minWidth="0" maxWidth="Infinity"
-                                        contentDisplay="GRAPHIC_ONLY" styleClass="atalho"
-                                        accessibleText="Registrar entrada. Adicionar doação ao estoque">
+                                <Button accessibleText="Registrar entrada. Adicionar doação ao estoque" contentDisplay="GRAPHIC_ONLY" maxWidth="Infinity" minWidth="0" onAction="#registrarEntrada" styleClass="atalho">
                                     <graphic>
                                         <HBox alignment="CENTER_LEFT" minWidth="0" styleClass="atalho-corpo">
                                             <Group mouseTransparent="true">
                                                 <Group styleClass="escala-icone">
-                                                    <SVGPath styleClass="icone" fill="#4c1e09" scaleX="1.142857" scaleY="1.2"
-                                                             content="M3 2H18L21 5V12H19V7H15V12.5L11 10.4 7 12.5V7H3V19H12V21H1V5ZM4 4 3.2 5H18.8L18 4ZM9 7V9.2L11 8.2 13 9.2V7ZM17 14H19V17H22V19H19V22H17V19H14V17H17Z"/>
+                                                    <SVGPath content="M3 2H18L21 5V12H19V7H15V12.5L11 10.4 7 12.5V7H3V19H12V21H1V5ZM4 4 3.2 5H18.8L18 4ZM9 7V9.2L11 8.2 13 9.2V7ZM17 14H19V17H22V19H19V22H17V19H14V17H17Z" fill="#4c1e09" scaleX="1.18" scaleY="1.28" styleClass="icone" />
                                                 </Group>
                                             </Group>
                                             <VBox alignment="CENTER_LEFT" minWidth="0" HBox.hgrow="ALWAYS">
-                                                <Label text="Registrar entrada" styleClass="titulo-atalho"/>
-                                                <Label text="Adicionar doação ao estoque" wrapText="true"
-                                                       styleClass="descricao"/>
+                                                <Label styleClass="titulo-atalho" text="Registrar entrada" />
+                                                <Label styleClass="descricao" text="Adicionar doação ao estoque" wrapText="true" />
                                             </VBox>
                                         </HBox>
                                     </graphic>
                                 </Button>
 
-                                <Button onAction="#registrarSaida" minWidth="0" maxWidth="Infinity"
-                                        contentDisplay="GRAPHIC_ONLY" styleClass="atalho" GridPane.columnIndex="1"
-                                        accessibleText="Registrar saída. Repassar doações aos beneficiários">
+                                <Button accessibleText="Registrar saída. Repassar doações aos beneficiários" contentDisplay="GRAPHIC_ONLY" maxWidth="Infinity" minWidth="0" onAction="#registrarSaida" styleClass="atalho" GridPane.columnIndex="1">
                                     <graphic>
                                         <HBox alignment="CENTER_LEFT" minWidth="0" styleClass="atalho-corpo">
                                             <Group mouseTransparent="true">
                                                 <Group styleClass="escala-icone">
-                                                    <SVGPath styleClass="icone" fill="#4c1e09" scaleX="1.142857" scaleY="1.263158"
-                                                             content="M3 2H18L21 5V12H19V7H15V12.5L11 10.4 7 12.5V7H3V19H12V21H1V5ZM4 4 3.2 5H18.8L18 4ZM9 7V9.2L11 8.2 13 9.2V7ZM14 17H22V19H14Z"/>
+                                                    <SVGPath content="M3 2H18L21 5V12H19V7H15V12.5L11 10.4 7 12.5V7H3V19H12V21H1V5ZM4 4 3.2 5H18.8L18 4ZM9 7V9.2L11 8.2 13 9.2V7ZM14 17H22V19H14Z" fill="#4c1e09" scaleX="1.142857" scaleY="1.263158" styleClass="icone" />
                                                 </Group>
                                             </Group>
                                             <VBox alignment="CENTER_LEFT" minWidth="0" HBox.hgrow="ALWAYS">
-                                                <Label text="Registrar saída" styleClass="titulo-atalho"/>
-                                                <Label text="Repassar doações aos beneficiários" wrapText="true"
-                                                       styleClass="descricao"/>
+                                                <Label styleClass="titulo-atalho" text="Registrar saída" />
+                                                <Label styleClass="descricao" text="Repassar doações aos beneficiários" wrapText="true" />
                                             </VBox>
                                         </HBox>
                                     </graphic>
                                 </Button>
 
-                                <Button onAction="#novoEmprestimo" minWidth="0" maxWidth="Infinity"
-                                        contentDisplay="GRAPHIC_ONLY" styleClass="atalho" GridPane.rowIndex="1"
-                                        accessibleText="Novo empréstimo. Emprestar item a um beneficiário">
+                                <Button accessibleText="Novo empréstimo. Emprestar item a um beneficiário" contentDisplay="GRAPHIC_ONLY" maxWidth="Infinity" minWidth="0" onAction="#novoEmprestimo" styleClass="atalho" GridPane.rowIndex="1">
                                     <graphic>
                                         <HBox alignment="CENTER_LEFT" minWidth="0" styleClass="atalho-corpo">
                                             <Group mouseTransparent="true">
-                                                <Group styleClass="escala-icone">
-                                                    <SVGPath styleClass="icone" fill="#4c1e09" scaleX="1.065949" scaleY="1.201008"
-                                                             content="M3.2 14.8 1.6 13.2A3 3 0 0 1 1.6 9L6.7 3.9A3.3 3.3 0 0 1 11.4 3.9L12.4 4.9 11 6.3 10 5.3A1.3 1.3 0 0 0 8.1 5.3L3 10.4A1 1 0 0 0 3 11.8L4.6 13.4Z M8.2 9.3 13.2 4.3A3 3 0 0 1 17.4 4.3L22.4 9.3A3 3 0 0 1 22.4 13.5L14.8 21.1A2.5 2.5 0 0 1 11.3 21.1L8.5 18.3 9.9 16.9 12.7 19.7A0.5 0.5 0 0 0 13.4 19.7L21 12.1A1 1 0 0 0 21 10.7L16 5.7A1 1 0 0 0 14.6 5.7L11 9.3 13.1 11.4A0.6 0.6 0 1 0 13.9 10.6L12.4 9.1 13.8 7.7 15.3 9.2A2.6 2.6 0 0 1 11.7 12.8Z M2.9 15.6 8.4 10.1 9.8 11.5 4.3 17ZM5.3 18 10.8 12.5 12.2 13.9 6.7 19.4ZM7.7 20.4 13.2 14.9 14.6 16.3 9.1 21.8ZM2.9 15.6 4.3 14.2 11.6 21.5 10.2 22.9Z"/>
+                                                <Group scaleZ="0.89" styleClass="escala-icone">
+                                                    <SVGPath content="M19.79,33.89q0.19,0 0.43-0.1t0.38-0.24L34.51,19.61q0.53-0.53 0.78-1.2t0.26-1.34q0-0.69-0.26-1.37t-0.78-1.19L27.15,7.15q-0.51-0.53-1.19-0.78T24.6,6.11q-0.67,0-1.34,0.26t-1.2,0.78L21.4,7.81l3.28,3.32q0.57,0.58 0.94,1.35T26,14.13q0,1.64-1.22,2.84t-2.85,1.2q-0.97,0-1.69-0.31t-1.29-0.88l-3.08-3.06L8.42,21.38q-0.18,0.18-0.26,0.38T8.08,22.19q0,0.46 0.32,0.79t0.78,0.33q0.23,0 0.44-0.11t0.35-0.25l5.72-5.72l1.94,1.94l-5.68,5.69q-0.18,0.18-0.26,0.4t-0.08,0.44q0,0.44 0.33,0.78t0.78,0.33q0.22,0 0.43-0.1t0.35-0.24l5.72-5.71l1.94,1.94L15.5,28.4q-0.15,0.14-0.24,0.37t-0.09,0.46q0,0.44 0.33,0.78t0.78,0.33q0.22,0 0.41-0.08t0.37-0.26l5.72-5.71l1.94,1.94L19,31.97q-0.18,0.18-0.26,0.4t-0.08,0.41q0,0.5 0.31,0.81t0.81,0.31Zm-0.01,2.78q-1.43,0-2.55-1.02T15.9,33.11q-1.42-0.21-2.38-1.16t-1.17-2.38q-1.42-0.21-2.35-1.19T8.86,26.03q-1.56-0.21-2.56-1.29t-1-2.58q0-0.75 0.29-1.48t0.83-1.28l9.44-9.43l4.87,4.87Q21,15.1 21.31,15.24t0.63,0.15q0.49,0 0.89-0.4t0.4-0.89q0-0.22-0.12-0.48t-0.38-0.51L16.78,7.15q-0.51-0.53-1.19-0.78T14.22,6.11q-0.67,0-1.34,0.26t-1.2,0.78L5.5,13.35q-0.51,0.51-0.75,1.11T4.46,15.76t0.21,1.4t0.68,1.26l-2,2Q2.56,19.49 2.1,18.24T1.67,15.72q0.03-1.22 0.51-2.35t1.36-2.01L9.69,5.21q0.94-0.93 2.13-1.39t2.42-0.46t2.42,0.46t2.1,1.39l0.65,0.65l0.65-0.65q0.94-0.93 2.13-1.39t2.42-0.46t2.42,0.46t2.1,1.39l7.32,7.32q0.93,0.93 1.4,2.13t0.47,2.43t-0.47,2.41t-1.4,2.1L22.54,35.5q-0.56,0.56-1.27,0.86t-1.49,0.31Zm-4.1-22.94Z" fill="#4c1e09" scaleX="0.9" scaleY="0.9" styleClass="icone" />
                                                 </Group>
                                             </Group>
                                             <VBox alignment="CENTER_LEFT" minWidth="0" HBox.hgrow="ALWAYS">
-                                                <Label text="Novo empréstimo" styleClass="titulo-atalho"/>
-                                                <Label text="Emprestar item a um beneficiário" wrapText="true"
-                                                       styleClass="descricao"/>
+                                                <Label styleClass="titulo-atalho" text="Novo empréstimo" />
+                                                <Label styleClass="descricao" text="Emprestar item a um beneficiário" wrapText="true" />
                                             </VBox>
                                         </HBox>
                                     </graphic>
                                 </Button>
 
-                                <Button onAction="#gerarRelatorio" minWidth="0" maxWidth="Infinity"
-                                        contentDisplay="GRAPHIC_ONLY" styleClass="atalho"
-                                        GridPane.rowIndex="1" GridPane.columnIndex="1"
-                                        accessibleText="Gerar relatório. Consultar resultados mensais">
+                                <Button accessibleText="Gerar relatório. Consultar resultados mensais" contentDisplay="GRAPHIC_ONLY" maxWidth="Infinity" minWidth="0" onAction="#gerarRelatorio" styleClass="atalho" GridPane.columnIndex="1" GridPane.rowIndex="1">
                                     <graphic>
                                         <HBox alignment="CENTER_LEFT" minWidth="0" styleClass="atalho-corpo">
                                             <Group mouseTransparent="true">
                                                 <Group styleClass="escala-icone">
-                                                    <SVGPath styleClass="icone" fill="#4c1e09" scaleX="1.333333" scaleY="1.2"
-                                                             content="M5 2H15L21 8V22H3V4Q3 2 5 2ZM5 4V20H19V9H13V4ZM7 12H17V14H7ZM7 16H17V18H7Z"/>
+                                                    <SVGPath content="M5 2H15L21 8V22H3V4Q3 2 5 2ZM5 4V20H19V9H13V4ZM7 12H17V14H7ZM7 16H17V18H7Z" fill="#4c1e09" scaleX="1.333333" scaleY="1.29" styleClass="icone" />
                                                 </Group>
                                             </Group>
                                             <VBox alignment="CENTER_LEFT" minWidth="0" HBox.hgrow="ALWAYS">
-                                                <Label text="Gerar relatório" styleClass="titulo-atalho"/>
-                                                <Label text="Consultar resultados mensais" wrapText="true"
-                                                       styleClass="descricao"/>
+                                                <Label styleClass="titulo-atalho" text="Gerar relatório" />
+                                                <Label styleClass="descricao" text="Consultar resultados mensais" wrapText="true" />
                                             </VBox>
                                         </HBox>
                                     </graphic>
                                 </Button>
+                        <rowConstraints>
+                           <RowConstraints />
+                           <RowConstraints />
+                        </rowConstraints>
                             </GridPane>
                         </VBox>
                     </VBox>
                 </StackPane>
             </ScrollPane>
 
-            <StackPane fx:id="areaDoacoes" visible="false" managed="false">
-                <fx:include fx:id="doacoes" source="doacoes.fxml"/>
+            <StackPane fx:id="areaDoacoes" managed="false" visible="false">
+                <fx:include fx:id="doacoes" source="doacoes.fxml" />
             </StackPane>
 
-            <StackPane fx:id="areaEmprestimos" visible="false" managed="false">
-                <fx:include fx:id="emprestimos" source="emprestimos.fxml"/>
+            <StackPane fx:id="areaEmprestimos" managed="false" visible="false">
+                <fx:include fx:id="emprestimos" source="emprestimos.fxml" />
             </StackPane>
 
-            <StackPane fx:id="areaEstatisticas" visible="false" managed="false">
-                <fx:include fx:id="estatisticas" source="estatisticas.fxml"/>
+            <StackPane fx:id="areaEstatisticas" managed="false" visible="false">
+                <fx:include fx:id="estatisticas" source="estatisticas.fxml" />
             </StackPane>
         </StackPane>
     </center>

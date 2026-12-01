@@ -26,31 +26,6 @@
 
             <Label fx:id="aviso" visible="false" managed="false" wrapText="true" styleClass="descricao,aviso"/>
 
-            <VBox fx:id="formulario" visible="false" managed="false" spacing="12" styleClass="table-panel">
-                <Label text="Adicionar ao estoque de empréstimos" styleClass="titulo-secao" wrapText="true"/>
-
-                <FlowPane hgap="14" vgap="10">
-                    <VBox spacing="4">
-                        <Label text="Item *" styleClass="summary-title"/>
-                        <ComboBox fx:id="itemEstoque" editable="true" prefWidth="225"
-                                  promptText="Selecione ou digite" accessibleText="Item para adicionar ao estoque, obrigatório"/>
-                    </VBox>
-                    <VBox spacing="4">
-                        <Label text="Quantidade a adicionar *" styleClass="summary-title"/>
-                        <TextField fx:id="quantidadeEstoque" prefWidth="145" promptText="Ex.: 5"
-                                   accessibleText="Quantidade a adicionar ao estoque, obrigatória"/>
-                        <Label fx:id="saldoEstoque" styleClass="descricao"/>
-                    </VBox>
-                </FlowPane>
-
-                <Label text="* Campos obrigatórios" styleClass="descricao"/>
-                <Label fx:id="erroFormulario" visible="false" managed="false" wrapText="true" styleClass="descricao,erro"/>
-                <HBox spacing="9">
-                    <Button text="Cancelar" onAction="#cancelarFormulario" styleClass="secondary-button"/>
-                    <Button text="Salvar" onAction="#salvarFormulario" styleClass="primary-button"/>
-                </HBox>
-            </VBox>
-
             <TabPane fx:id="abasEmprestimos" tabClosingPolicy="UNAVAILABLE" styleClass="abas-emprestimos">
                 <Tab text="Empréstimos ativos">
                     <VBox spacing="14" styleClass="conteudo-aba-emprestimos">

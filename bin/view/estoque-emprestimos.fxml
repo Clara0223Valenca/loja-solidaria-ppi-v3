@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<DialogPane xmlns:fx="http://javafx.com/fxml/1" headerText="Estoque de empréstimos"
+            prefWidth="436" styleClass="registro-emprestimo" stylesheets="@../style/registro-emprestimo.css">
+    <header>
+        <HBox alignment="CENTER_LEFT" spacing="14" styleClass="registro-cabecalho">
+            <StackPane minWidth="44" prefWidth="44" maxWidth="44"
+                       minHeight="44" prefHeight="44" maxHeight="44"
+                       styleClass="registro-selo" mouseTransparent="true">
+                <SVGPath fill="transparent" stroke="#fffaf6" strokeWidth="1.4"
+                         strokeLineJoin="ROUND" strokeLineCap="ROUND"
+                         content="M12 2 21 7V17L12 22 3 17V7Z M3 7L12 12 21 7 M12 12V22"/>
+            </StackPane>
+            <VBox minWidth="0" spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="Estoque de empréstimos" wrapText="true" styleClass="registro-titulo"/>
+                <Label text="Escolha ou digite o item e informe quantas unidades deseja adicionar."
+                       wrapText="true" styleClass="registro-subtitulo"/>
+            </VBox>
+        </HBox>
+    </header>
+
+    <content>
+        <VBox spacing="10" styleClass="registro-corpo">
+            <HBox alignment="TOP_LEFT" spacing="12" styleClass="registro-campo">
+                <SVGPath fill="transparent" stroke="#754329" strokeWidth="1.4"
+                         strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
+                         content="M12 2 21 7V17L12 22 3 17V7Z M3 7L12 12 21 7 M12 12V22"/>
+                <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Item *" styleClass="registro-rotulo"/>
+                    <ComboBox fx:id="item" editable="true" maxWidth="Infinity"
+                              promptText="Selecione ou digite um item"
+                              accessibleText="Item para adicionar ao estoque, obrigatório"
+                              accessibleHelp="Selecione um item existente ou digite o nome de um novo item."/>
+                    <Label fx:id="saldo" text="Selecione ou digite um item para ver o saldo."
+                           wrapText="true" styleClass="registro-dica"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="TOP_LEFT" spacing="12" styleClass="registro-campo">
+                <SVGPath fill="transparent" stroke="#754329" strokeWidth="1.4"
+                         strokeLineJoin="ROUND" strokeLineCap="ROUND" mouseTransparent="true"
+                         content="M8 3L5 21 M19 3L16 21 M3 9H21 M2 15H20"/>
+                <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Quantidade a adicionar *" styleClass="registro-rotulo"/>
+                    <TextField fx:id="quantidade" promptText="Ex.: 5"
+                               accessibleText="Quantidade a adicionar ao estoque, obrigatória"/>
+                </VBox>
+            </HBox>
+
+            <Label text="* Campos obrigatórios" styleClass="registro-dica"/>
+            <Label fx:id="erro" wrapText="true" maxWidth="Infinity" styleClass="registro-erro"/>
+        </VBox>
+    </content>
+
+    <buttonTypes>
+        <ButtonType text="Cancelar" buttonData="CANCEL_CLOSE"/>
+        <ButtonType fx:id="salvar" text="Salvar" buttonData="OK_DONE"/>
+    </buttonTypes>
+</DialogPane>

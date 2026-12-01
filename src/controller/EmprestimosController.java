@@ -32,7 +32,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
-import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 import model.Beneficiario;
 import model.Emprestimo;
@@ -46,6 +45,7 @@ public class EmprestimosController {
     // Ajuste se os FXML dos diálogos ficarem em outra pasta (ao lado da pasta style).
     private static final String FXML_CADASTRO_PESSOA = "/view/cadastro-pessoa.fxml";
     private static final String FXML_NOVO_EMPRESTIMO = "/view/registro-emprestimo.fxml";
+    private static final String FXML_ESTOQUE = "/view/estoque-emprestimos.fxml";
 
 
     private enum Situacao {
@@ -82,16 +82,15 @@ public class EmprestimosController {
         @FXML private ButtonType salvar;
     }
 
+    private static final class FormEstoque {
+        @FXML private ComboBox<String> item;
+        @FXML private TextField quantidade;
+        @FXML private Label saldo, erro;
+        @FXML private ButtonType salvar;
+    }
+
     @FXML private ScrollPane rolagemEmprestimos;
     @FXML private Label aviso;
-    @FXML private Label erroFormulario;
-    @FXML private Label saldoEstoque;
-
-    @FXML private VBox formulario;
-
-    @FXML private ComboBox<String> itemEstoque;
-    @FXML private TextField quantidadeEstoque;
-
     @FXML private Label totalAtivos;
     @FXML private Label totalProximos;
     @FXML private Label totalMaisSete;
@@ -135,7 +134,6 @@ public class EmprestimosController {
         abasEmprestimos.getTabs().forEach(aba ->
                 aba.getContent().managedProperty().bind(aba.selectedProperty()));
         abasEmprestimos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, atual) -> {
-            cancelarFormulario();
             mensagem(aviso, "");
             rolagemEmprestimos.setVvalue(0);
             if (atual == abaPessoas) {
@@ -160,7 +158,6 @@ public class EmprestimosController {
         filtroSituacao.setValue(Situacao.TODAS);
         campoBusca.textProperty().addListener((obs, antigo, atual) -> filtrarEmprestimos());
         filtroSituacao.valueProperty().addListener((obs, antigo, atual) -> filtrarEmprestimos());
-        itemEstoque.getEditor().textProperty().addListener((obs, antigo, atual) -> atualizarSaldoEstoque());
 
         colunaBeneficiario.setCellValueFactory(c ->
                 new ReadOnlyObjectWrapper<>(identificarPessoa(c.getValue().getBeneficiario())));
@@ -204,7 +201,6 @@ public class EmprestimosController {
     }
 
     boolean abrir() {
-        cancelarFormulario();
         mensagem(aviso, "");
         rolagemEmprestimos.setVvalue(0);
         try {
@@ -271,15 +267,20 @@ public class EmprestimosController {
 
     @FXML
     private void abrirEstoque() {
-        itemEstoque.setValue(null);
-        itemEstoque.getEditor().clear();
-        quantidadeEstoque.clear();
-        atualizarSaldoEstoque();
         mensagem(aviso, "");
-        mensagem(erroFormulario, "");
-        exibir(formulario, true);
-        rolagemEmprestimos.setVvalue(0);
-        itemEstoque.requestFocus();
+        FormEstoque f = new FormEstoque();
+        try {
+            Map<String, Integer> estoqueAtual = emprestimos.lerEstoqueEmprestimos();
+            DialogPane painel = carregar(FXML_ESTOQUE, f);
+            f.item.getItems().setAll(estoqueAtual.keySet());
+            f.item.getEditor().textProperty().addListener((obs, anterior, atual) ->
+                    atualizarSaldoEstoque(f.saldo, estoqueAtual, atual));
+            mostrarDialogo(painel, f.salvar, f.erro, f.item, "Estoque de empréstimos atualizado.",
+                    () -> emprestimos.adicionarAoEstoque(f.item.getEditor().getText().strip(),
+                            quantidadePositiva(f.quantidade.getText())));
+        } catch (IllegalStateException e) {
+            mensagem(aviso, e.getMessage());
+        }
     }
 
     private DialogPane carregar(String recurso, Object controle) {
@@ -312,30 +313,6 @@ public class EmprestimosController {
         if (dialogo.showAndWait().orElse(ButtonType.CANCEL) == salvar) {
             concluir(mensagemSucesso);
         }
-    }
-
-    @FXML
-    private void cancelarFormulario() {
-        exibir(formulario, false);
-        mensagem(erroFormulario, "");
-    }
-
-    @FXML
-    private void salvarFormulario() {
-        if (!formulario.isVisible()) {
-            return;
-        }
-
-        String sucesso;
-        try {
-            sucesso = salvarEstoque();
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            mensagem(erroFormulario, e.getMessage());
-            return;
-        }
-
-        cancelarFormulario();
-        concluir(sucesso);
     }
 
     private void salvarPessoa(String nome, String cpfTexto, boolean cpfNaoInformado, String telefone) {
@@ -373,13 +350,6 @@ public class EmprestimosController {
         emprestimo.setCategoria(item);
         emprestimo.setQuantidade(quantidade);
         emprestimos.registrarNovoEmprestimo(emprestimo);
-    }
-
-    private String salvarEstoque() {
-        String item = itemEstoque.getEditor().getText().strip();
-        int quantidade = quantidadePositiva(quantidadeEstoque.getText());
-        emprestimos.adicionarAoEstoque(item, quantidade);
-        return "Estoque de empréstimos atualizado.";
     }
 
     private void confirmarDevolucao(Emprestimo emprestimo) {
@@ -428,8 +398,6 @@ public class EmprestimosController {
 
         estoque = estoqueAtual;
         ativos = ativosAtuais;
-        itemEstoque.getItems().setAll(estoque.keySet());
-        atualizarSaldoEstoque();
         totalAtivos.setText(Integer.toString(ativos.size()));
         totalProximos.setText(Long.toString(ativos.stream()
                 .filter(emprestimo -> situacao(emprestimo) == Situacao.QUATRO_A_SETE).count()));
@@ -523,13 +491,13 @@ public class EmprestimosController {
         tabelaEmprestimos.sort();
     }
 
-    private void atualizarSaldoEstoque() {
-        String item = itemEstoque.getEditor().getText().strip();
-        var saldo = estoque.entrySet().stream()
-                .filter(par -> normalizar(par.getKey()).equals(normalizar(item)))
+    private static void atualizarSaldoEstoque(Label destino, Map<String, Integer> estoque, String item) {
+        String nome = normalizar(item);
+        int saldo = estoque.entrySet().stream()
+                .filter(par -> normalizar(par.getKey()).equals(nome))
                 .map(Map.Entry::getValue)
                 .findFirst().orElse(0);
-        saldoEstoque.setText(item.isEmpty() ? "Selecione um item para consultar o saldo." : "Saldo atual: " + saldo);
+        destino.setText(nome.isEmpty() ? "Selecione ou digite um item para ver o saldo." : "Saldo atual: " + saldo);
     }
 
     private static long diasEmAberto(Emprestimo emprestimo) {
