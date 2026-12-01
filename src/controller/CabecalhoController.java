@@ -38,7 +38,6 @@ public class CabecalhoController {
         var botao = (ToggleButton) evento.getSource();
         var pagina = Pagina.valueOf((String) botao.getUserData());
 
-        marcarPagina(pagina);
         aoNavegar.accept(pagina);
     }
 

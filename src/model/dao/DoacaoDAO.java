@@ -98,14 +98,6 @@ public class DoacaoDAO {
         }
     }
 
-    public int calcularEstoqueTotal() {
-        try (Connection conn = ConexaoBanco.getConnection()) {
-            return Math.toIntExact(calcularEstoque(conn));
-        } catch (SQLException e) {
-            throw new IllegalStateException("Não foi possível consultar o saldo do estoque.", e);
-        }
-    }
-
     private static long calcularEstoque(Connection conn) throws SQLException {
         String sql = """
                 SELECT COALESCE(SUM(CASE tipo

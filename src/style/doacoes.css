@@ -53,7 +53,6 @@
 .rotulo-doacao { -fx-text-fill: -marrom; -fx-font-weight: bold; -fx-font-size: 16px; }
 .numero-doacao { -fx-text-fill: -marrom; -fx-font-weight: bold; -fx-font-size: 30px; }
 .aviso-doacao { -fx-background-color: #f7eee5; -fx-background-radius: 8; -fx-padding: 8 12; -fx-text-fill: -marrom; }
-.erro-doacao { -fx-text-fill: #8e251c; -fx-font-weight: bold; }
 
 .doacoes .table-view { -fx-background-color: -creme; -fx-border-color: #cbb2a0; }
 .doacoes .table-view .column-header-background, .doacoes .table-view .column-header {

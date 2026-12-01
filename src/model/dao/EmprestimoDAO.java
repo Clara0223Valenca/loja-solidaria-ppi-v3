@@ -38,18 +38,6 @@ public class EmprestimoDAO {
         return estoque;
     }
 
-    public void atualizarEstoqueEmprestimo(String categoria, int quantidade) {
-        try (Connection conn = ConexaoBanco.getConnection();
-                PreparedStatement ps = conn.prepareStatement(
-                        "UPDATE estoque_emprestimos SET quantidade = ? WHERE categoria = ?")) {
-            ps.setInt(1, quantidade);
-            ps.setString(2, categoria);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new IllegalStateException("Não foi possível atualizar o estoque de empréstimos.", e);
-        }
-    }
-
     public void adicionarAoEstoque(String categoria, int quantidade) {
         validarItem(categoria, quantidade);
         try (Connection conexao = ConexaoBanco.getConnection()) {
@@ -125,53 +113,9 @@ public class EmprestimoDAO {
         return consultarEmprestimos(" ORDER BY e.data_evento, e.id", "Não foi possível listar os empréstimos.");
     }
 
-    public boolean possuiEmprestimoAtivo(String cpf) {
-        try (Connection conn = ConexaoBanco.getConnection();
-                var ps = conn.prepareStatement("""
-                        SELECT e.id
-                        FROM emprestimos e
-                        JOIN beneficiarios b ON b.id = e.beneficiario_id
-                        WHERE b.cpf = ? AND e.emprestado = TRUE
-                        LIMIT 1
-                        """)) {
-            ps.setString(1, cpf);
-            try (var rs = ps.executeQuery()) {
-                return rs.next();
-            }
-        } catch (SQLException e) {
-            throw new IllegalStateException("Não foi possível consultar os empréstimos deste beneficiário.", e);
-        }
-    }
-
     public void registrarDevolucao(int id) {
         emTransacao("Não foi possível registrar a devolução.", conexao -> {
             devolver(conexao, id);
-            return null;
-        });
-    }
-
-    public void registrarDevolucao(String cpf) {
-        emTransacao("Não foi possível registrar a devolução.", conexao -> {
-            List<Integer> ativos = new ArrayList<>();
-            try (var consulta = conexao.prepareStatement("""
-                    SELECT e.id FROM emprestimos e
-                    JOIN beneficiarios b ON b.id = e.beneficiario_id
-                    WHERE b.cpf = ? AND e.emprestado = TRUE
-                    FOR UPDATE
-                    """)) {
-                consulta.setString(1, cpf);
-                try (var resultado = consulta.executeQuery()) {
-                    while (resultado.next()) {
-                        ativos.add(resultado.getInt("id"));
-                    }
-                }
-            }
-            if (ativos.isEmpty()) {
-                throw new IllegalArgumentException("CPF não encontrado ou sem empréstimo ativo.");
-            }
-            for (int id : ativos) {
-                devolver(conexao, id);
-            }
             return null;
         });
     }
@@ -206,13 +150,6 @@ public class EmprestimoDAO {
         return consultarEmprestimos(
                 " WHERE e.emprestado = TRUE AND DATEDIFF(CURDATE(), e.data_evento) > 7 ORDER BY e.data_evento, e.id",
                 "Não foi possível buscar empréstimos ativos há mais de 7 dias.");
-    }
-
-    public List<Emprestimo> devolucoesProximas() {
-        return consultarEmprestimos("""
-                 WHERE e.emprestado = TRUE AND DATEDIFF(CURDATE(), e.data_evento) BETWEEN 4 AND 7
-                 ORDER BY e.data_evento, e.id
-                """, "Não foi possível buscar os empréstimos ativos entre 4 e 7 dias.");
     }
 
     private List<Emprestimo> consultarEmprestimos(String filtro, String erro) {

@@ -68,7 +68,6 @@ public class DoacoesController {
     private final NumberFormat numeros = NumberFormat.getIntegerInstance(PT);
     private List<String> categorias = List.of();
     private List<Movimento> movimentos = List.of();
-    private List<Integer> anosAnotados = List.of();
     private Integer responsavelId;
     private YearMonth periodoDaPrevia;
     private Anotacoes anotacoesSalvas = new Anotacoes("", "");
@@ -168,12 +167,12 @@ public class DoacoesController {
     }
 
     private boolean atualizarDados() {
+        List<Integer> anosAnotados;
         try {
             var novasCategorias = dao.listarCategorias();
             var novosMovimentos = dao.listarMovimentos();
-            var novosAnos = dao.listarAnosAnotacoes();
+            anosAnotados = dao.listarAnosAnotacoes();
             categorias = novasCategorias;
-            anosAnotados = novosAnos;
             movimentos = novosMovimentos;
         } catch (IllegalStateException e) {
             falha(aviso, e);
@@ -185,11 +184,11 @@ public class DoacoesController {
         totalSaidas.setText(numeros.format(somarPecas(atual, false)));
         filtrarCategorias();
         filtrarRegistros();
-        atualizarAnos();
+        atualizarAnos(anosAnotados);
         return true;
     }
 
-    private void atualizarAnos() {
+    private void atualizarAnos(List<Integer> anosAnotados) {
         var anos = new TreeSet<Integer>(Comparator.reverseOrder());
         anos.add(YearMonth.now().getYear());
         anos.addAll(anoRelatorio.getItems());
@@ -461,8 +460,10 @@ public class DoacoesController {
     private String textoSaidas(YearMonth periodo) {
         var saidas = saidasPorDia(periodo);
         var texto = new StringBuilder();
+        long pecas = 0;
         int atendimentos = 0;
         for (var dia : saidas) {
+            pecas += dia.pecas();
             atendimentos += dia.atendimentos();
             texto.append(DATA.format(dia.data())).append(" · ").append(numeros.format(dia.pecas()))
                     .append(" peças repassadas · ").append(numeros.format(dia.atendimentos()))
@@ -471,7 +472,7 @@ public class DoacoesController {
         if (saidas.isEmpty()) {
             texto.append("Nenhuma saída registrada no mês.\n");
         }
-        return texto.append("Total repassado: ").append(numeros.format(somarPecas(periodo, false))).append(" peças\n")
+        return texto.append("Total repassado: ").append(numeros.format(pecas)).append(" peças\n")
                 .append("Total de atendimentos: ").append(numeros.format(atendimentos)).toString();
     }
     private long somarPecas(YearMonth periodo, boolean entrada) {

@@ -17,8 +17,9 @@
 
 .barra-nav { -fx-spacing: 18; }
 
-.nav, .perfil, .voltar {
+.nav, .perfil {
     -fx-background-color: transparent;
+    -fx-background-insets: 0;
     -fx-background-radius: 15;
     -fx-border-color: transparent;
     -fx-border-radius: 15;
@@ -51,20 +52,18 @@
 .perfil > .arrow-button { -fx-padding: 0; }
 .perfil > .arrow-button > .arrow { -fx-background-color: transparent; -fx-padding: 0; }
 
-.nav:hover, .perfil:hover, .perfil:showing, .voltar:hover {
+.nav:hover, .perfil:hover, .perfil:showing {
     -fx-background-color: #f2e4d8;
 }
 
-.nav:armed, .perfil:armed, .voltar:armed { -fx-background-color: #edd5c0; }
+.nav:armed, .perfil:armed { -fx-background-color: #edd5c0; }
 .cabecalho .nav:selected { -fx-background-color: #54230f; -fx-text-fill: #fffaf6; }
 .cabecalho .nav:selected:hover { -fx-background-color: #71351d; }
 .cabecalho .nav:selected:armed { -fx-background-color: #3d1807; }
 .nav:selected .icone { -fx-fill: -creme; }
 
-.nav:focused, .perfil:focused, .voltar:focused { -fx-border-color: -borda; }
-.nav:selected:focused { -fx-border-color: #f9dfba; }
-.voltar { -fx-border-color: -borda; }
-.voltar:focused { -fx-border-color: -marrom; -fx-border-width: 3; }
+.nav:focus-visible, .perfil:focus-visible { -fx-border-color: -borda; }
+.nav:selected:focus-visible { -fx-border-color: #f9dfba; }
 
 .rolagem, .rolagem > .viewport { -fx-background-color: transparent; }
 .margens { -fx-padding: 36 34 32 34; }
