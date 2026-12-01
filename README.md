@@ -267,12 +267,8 @@ java Main
 | Arquitetura DAO | ❌ | ✅ |
 | Modelagem UML | 🔃 | ✅ |
 | Persistência em banco relacional| 🔃 | 🔃 |
-| Interface gráfica | ❌ | ❌ |
-
-
----
-
-# 🧪 Status do Projeto
+| Interface gráfica | ❌ |
+# 🧪 Status do Pro
 
 ✅ **Protótipo funcional desenvolvido**
 

@@ -34,8 +34,8 @@
                     <Label text="Beneficiário *" styleClass="registro-rotulo"/>
                     <TextField fx:id="buscaPessoa" promptText="Buscar por nome, CPF ou nº do cadastro"
                                accessibleText="Buscar beneficiário por nome, CPF ou número do cadastro"
-                               accessibleHelp="Digite para filtrar a lista e selecione o cadastro correspondente."/>
-                    <ComboBox fx:id="pessoa" promptText="Selecione um cadastro" maxWidth="Infinity"
+                               accessibleHelp="As sugestões aparecem ao digitar. Use a seta para baixo e Enter ou clique no cadastro."/>
+                    <ComboBox fx:id="pessoa" promptText="Selecione um cadastro" maxWidth="Infinity" visibleRowCount="5"
                               accessibleText="Beneficiário do empréstimo, obrigatório"/>
                 </VBox>
             </HBox>

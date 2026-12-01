@@ -245,8 +245,14 @@ public class EmprestimosController {
             });
             List<Beneficiario> cadastrados = beneficiarios.listarTodos();
             filtrarPessoasNoDialogo(f, cadastrados);
-            f.buscaPessoa.textProperty().addListener((obs, anterior, atual) ->
-                    filtrarPessoasNoDialogo(f, cadastrados));
+            f.buscaPessoa.textProperty().addListener((obs, anterior, atual) -> {
+                filtrarPessoasNoDialogo(f, cadastrados);
+                if (atual.isBlank() || f.pessoa.isDisabled()) {
+                    f.pessoa.hide();
+                } else {
+                    f.pessoa.show();
+                }
+            });
             f.buscaPessoa.setOnKeyPressed(evento -> {
                 if (evento.getCode() == KeyCode.DOWN && !f.pessoa.isDisabled()) {
                     f.pessoa.requestFocus();
