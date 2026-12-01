@@ -1,320 +1,101 @@
-# Loja Solidária Irmã Dulce – PPI v2.0
+# Loja Solidária Irmã Dulce — PPI v3
 
-### Sistema de Gerenciamento de Doações, Empréstimos e Estatísticas
+Sistema desktop para registrar doações, controlar empréstimos e preparar relatórios de prestação de contas. O projeto foi desenvolvido na disciplina de **Prática Profissional Integrada (PPI)** do curso de **Análise e Desenvolvimento de Sistemas (ADS)** do **Instituto Federal Farroupilha (IFFar), Campus Uruguaiana**.
 
-## 📚 Prática Profissional Integrada (PPI)
+A Loja Solidária Irmã Dulce atende famílias em situação de vulnerabilidade social por meio da doação e do empréstimo de roupas, calçados e outros itens. O sistema foi desenvolvido em parceria com a loja para facilitar o registro desses atendimentos e a elaboração dos relatórios encaminhados à Secretaria Municipal de Desenvolvimento Social (SEDES).
 
-- **Curso:** Análise e Desenvolvimento de Sistemas (ADS)
-- **Instituição:** Instituto Federal Farroupilha (IFFar) – Campus Uruguaiana
-- **Disciplina:** Prática Profissional Integrada (PPI)
-- **Versão:** 2.0
+## Funcionalidades
 
----
+- **Acesso e perfil** — Login com usuário e senha, identificação do usuário conectado e encerramento da sessão.
+- **Tela inicial** — Atalhos para registrar entradas e saídas, iniciar um empréstimo e abrir o relatório mensal.
+- **Doações** — Registro de entradas e saídas, consulta do saldo geral, acompanhamento das entradas por categoria e filtros de tipo e data no histórico.
+- **Relatório mensal** — Prévia com entradas por categoria, saídas e atendimentos por dia e saldo geral atual. Permite salvar duas anotações por mês, sobre descartes e ações externas, e gerar o PDF.
+- **Empréstimos** — Cadastro e busca de beneficiários, controle do estoque de empréstimos, registro de retiradas e devoluções, e consulta dos empréstimos ativos.
+- **Estatísticas** — Comparativo mensal de doações recebidas e repassadas, totais de atendimentos, acompanhamento de empréstimos ativos há mais de sete dias e exportação em PDF.
 
-## 🏪 Cliente
+Os formulários indicam os campos obrigatórios e mostram mensagens de validação junto aos dados preenchidos. O cabeçalho tem foco visível para quem navega com o teclado.
 
-### Loja Solidária Irmã Dulce
+## Regras de negócio
 
-A Loja Solidária Irmã Dulce é um projeto social voltado ao atendimento de famílias em situação de vulnerabilidade social por meio da doação e do empréstimo de roupas, calçados e outros itens. Para garantir a organização de suas atividades, a instituição realiza o controle das movimentações do estoque e a emissão de relatórios periódicos encaminhados à Secretaria Municipal de Desenvolvimento Social (SEDES).
+- Uma **entrada** de doação exige categoria e quantidade. Uma **saída** registra a quantidade total repassada.
+- Cada saída de doação gravada conta como **um atendimento**. Uma saída de 30 peças reduz o saldo geral em 30 unidades e soma um atendimento.
+- O estoque de doações e o estoque de empréstimos são controlados separadamente. A retirada depende do saldo disponível.
+- Cada empréstimo é vinculado a um beneficiário cadastrado. O CPF é opcional, e cada pessoa pode ter um empréstimo ativo por vez. A devolução é registrada pelo ID do empréstimo e repõe as unidades no estoque de empréstimos.
 
----
+## Como executar no VS Code
 
-# 📖 Sobre o Projeto
+### Requisitos
 
-A versão **2.0** do sistema representa uma evolução significativa em relação à primeira versão do protótipo desenvolvido para a Loja Solidária.
+- **Windows**, **JDK 25** e **VS Code** com o pacote **Extension Pack for Java**.
+- **JavaFX SDK 25.0.5**, com a pasta `lib` do SDK disponível.
+- **XAMPP**, com o módulo **MySQL** iniciado.
+- **MySQL Connector/J 9.7.0**, incluído na pasta [`lib` do projeto](lib/).
+- **Microsoft Print to PDF** para gerar os relatórios em PDF.
 
-Durante o levantamento de requisitos realizado junto à responsável pela instituição, foi identificado que o controle das movimentações era realizado de forma predominantemente manual, utilizando anotações e documentos digitais, dificultando o acompanhamento do estoque, a realização de empréstimos e a elaboração de relatórios.
+### 1. Abra o projeto e confira o Java
 
-Com base nessas necessidades, foi desenvolvido um **Sistema de Informação Gerencial (SIG)** em Java que automatiza o gerenciamento de:
+Se você ainda precisa baixar o projeto, use o Git para clonar o [repositório v3](https://github.com/Clara0223Valenca/loja-solidaria-ppi-v3).
 
-- Doações recebidas;
-- Estoque disponível;
-- Empréstimos de itens;
-- Cadastro de beneficiários;
-- Relatórios mensais;
-- Consultas estatísticas.
+~~~powershell
+git clone https://github.com/Clara0223Valenca/loja-solidaria-ppi-v3.git
+~~~
 
-A aplicação utiliza arquivos CSV para persistência dos dados e segue regras de negócio observadas no funcionamento real da Loja Solidária.
+Abra a pasta do projeto no VS Code. No PowerShell integrado, confira se `java` e `javac` apontam para o JDK 25.
 
----
+~~~powershell
+java -version
+javac -version
+~~~
 
-# 🎯 Objetivos
+### 2. Configure as bibliotecas do JavaFX
 
-## Objetivo Geral
+No painel **Java Projects → Referenced Libraries**, adicione os arquivos `.jar` da pasta `lib` do **SDK do JavaFX**. Em [`.vscode/settings.json`](.vscode/settings.json), substitua as referências ao caminho antigo do SDK pelo caminho do seu computador e mantenha a entrada `lib/**/*.jar`, que inclui o driver do banco.
 
-Identificar as dificuldades operacionais enfrentadas pela Loja Solidária Irmã Dulce e propor uma solução tecnológica capaz de otimizar o gerenciamento de estoque, a organização dos dados e a emissão de relatórios.
+Abra [`.vscode/launch.json`](.vscode/launch.json) e atualize o caminho de `--module-path` na configuração `Main`. Por exemplo, se o SDK estiver na unidade `F:`, os argumentos podem ficar assim.
 
-## Objetivos do Sistemas 
+~~~json
+"vmArgs": "--module-path \"F:\\javafx-sdk-25.0.5\\lib\" --add-modules javafx.controls,javafx.fxml"
+~~~
 
-- Registrar recebimentos (entradas);
-- Registrar doações (saídas);
-- Registrar empréstimos de peças;
-- Facilitar o cadastro de beneficiários para empréstimos;
-- Emitir relatórios mensais das movimentações do estoque de doações;
-- Disponibilizar indicadores estatísticos para apoiar a tomada de decisão e a divulgação das atividades em canais de comunicação.
+Se o VS Code indicar que o projeto da configuração `Main` não foi encontrado, remova a propriedade `projectName` dessa configuração. Ela identifica o projeto no ambiente onde a configuração foi criada.
 
----
+### 3. Configure o XAMPP
 
-# 📑 Regras de Negócio
+Inicie o módulo **MySQL** no XAMPP. O projeto foi configurado para usar `localhost:3307`. Se o servidor estiver em outra porta, ajuste **as duas URLs** em [`ConexaoBanco.java`](src/model/dao/ConexaoBanco.java) e confira o usuário e a senha de conexão. Para criar o banco na primeira execução, esse usuário precisa ter permissão para criar e alterar a estrutura e gravar dados.
 
-O sistema foi desenvolvido respeitando o fluxo de trabalho utilizado pela Loja Solidária Irmã Dulce.
+Para usar o **phpMyAdmin** com dados de demonstração, inicie também o **Apache**. Primeiro abra o aplicativo para que ele prepare as tabelas. Depois, selecione o banco `loja_solidaria` no phpMyAdmin.
 
-As principais regras implementadas são:
+### 4. Abra o sistema
 
-- As entradas de doações são registradas por categoria.
-- As saídas de doações são registradas apenas pela quantidade de itens distribuídos, sem distinção de categoria, reproduzindo o processo atualmente utilizado pela Loja Solidária devido ao elevado fluxo de atendimentos e à limitação de mão de obra.
-- O estoque destinado aos empréstimos é independente do estoque de doações.
-- Cada empréstimo está obrigatoriamente vinculado a um beneficiário previamente cadastrado.
-- Um empréstimo permanece ativo até que sua devolução seja registrada.
-- Todas as informações são persistidas em arquivos CSV, garantindo armazenamento permanente dos registros.
+Com o MySQL iniciado, abra [`src/Main.java`](src/Main.java) e clique em **Run Java** no VS Code. Em um banco recém-criado, use a conta inicial definida no final de [`src/banco.sql`](src/banco.sql). As credenciais de conexão com o servidor ficam em `ConexaoBanco.java`.
 
----
+Se a aplicação mostrar **Falha ao preparar o banco**, confira o serviço MySQL no XAMPP, a porta e as credenciais em `ConexaoBanco.java`. O console do VS Code exibe o erro retornado.
 
-# ⚙️ Funcionalidades Implementadas
+### Compilação manual no PowerShell integrado
 
-## 📦 Gestão de Doações
+No explorador do VS Code, clique com o botão direito na pasta **`lib` do projeto** e escolha **Abrir no Terminal Integrado**. No PowerShell, execute o comando abaixo e ajuste o caminho do SDK se necessário.
 
-O módulo de doações permite o gerenciamento completo da entrada e saída de itens destinados à distribuição pela Loja Solidária.
+~~~powershell
+javac --module-path "F:\javafx-sdk-25.0.5\lib" --add-modules javafx.controls,javafx.fxml -cp ".\mysql-connector-j-9.7.0.jar" -sourcepath "..\src" -d "..\bin" "..\src\Main.java"
+~~~
 
-**Funcionalidades disponíveis:**
+A opção `-cp` inclui o driver JDBC do MySQL, `-sourcepath` localiza as classes do projeto e `-d` grava a compilação em `bin`. Em seguida, volte a `Main.java` e use **Run Java** para iniciar a aplicação com as bibliotecas e os recursos configurados no VS Code.
 
-- Exibir a quantidade total de itens em estoque;
-- Registrar entradas e saída de doações;
-- Listar todas as categorias cadastradas;
-- Gerar relatório mensal das movimentações;
+## Como o banco é preparado
 
-- Registro da data de cada movimentação automaticamente ;
+Quando a aplicação inicia, [`InicializadorBanco.java`](src/model/dao/InicializadorBanco.java) se conecta ao servidor pelo JDBC e executa [`src/banco.sql`](src/banco.sql). Os comandos `CREATE DATABASE IF NOT EXISTS` e `CREATE TABLE IF NOT EXISTS` criam o banco `loja_solidaria` e as tabelas que estiverem faltando. O script também insere as categorias e os registros iniciais.
 
----
+Em uma instalação existente, o inicializador verifica se são necessários ajustes pontuais na estrutura. Por exemplo, se a coluna `cpf` ainda for obrigatória, ele executa um `ALTER TABLE` para permitir o cadastro de beneficiários sem CPF.
 
+## Estrutura do projeto
 
-## 🤝 Gestão de Empréstimos
+- [`src/view`](src/view/) — Telas e diálogos em FXML, editáveis no Scene Builder.
+- [`src/style`](src/style/) — Estilos da interface em CSS.
+- [`src/controller`](src/controller/) — Eventos da interface, validação dos formulários, atualização das telas e geração dos relatórios.
+- [`src/model`](src/model/) — Entidades de domínio como doação, empréstimo e beneficiário.
+- [`src/model/dao`](src/model/dao/) — Consultas e gravações no banco por meio do JDBC.
+- [`legado-console`](legado-console/) — Código da versão anterior em terminal.
 
-O módulo de empréstimos controla o estoque destinado às peças emprestadas aos beneficiários.
+## Equipe e agradecimentos
 
-O sistema permite:
-
-- Adicionar peças ao estoque de empréstimos;
-- Cadastro de beneficiários;
-- Registrar empréstimos;
-- Consultar empréstimos ativos;
-- Pesquisa de cadastros por CPF;
-- Registrar devoluções (baixa);
-- Consultar o estoque disponível para empréstimos.
-
-Cada cadastro de beneficiário contém as seguintes informações:
-
-- Nome;
-- CPF;
-- Telefone.
-
----
-
-## 📊 Estatísticas e Relatórios
-
-O sistema disponibiliza consultas estatísticas para auxiliar no acompanhamento das atividades da Loja Solidária e na elaboração dos relatórios exigidos pela Secretaria Municipal de Desenvolvimento Social (SEDES).
-
-### Doações
-
-- Quantidade mensal de doações recebidas e repassadas em determinado ano;
-- Demonstrativo mensal das doações recebidas em ordem decrescente;
-- Demonstrativo mensal das doações repassadas em ordem decrescente.
-
-### Atendimentos e Empréstimos
-
-- Quantidade mensal de atendimentos realizados em determinado ano;
-- Beneficiários com empréstimos ativos há mais de 10 dias.
-
----
-
-## 🔐 Controle de Acesso
-
-A aplicação possui uma tela de login responsável pela autenticação do usuário antes do acesso às funcionalidades do sistema.
-
----
-
-# 🧱 Arquitetura do Sistema
-
-O projeto foi desenvolvido utilizando conceitos de **Programação Orientada a Objetos (POO)** e separação de responsabilidades.
-
-## Modelos (Entidades)
-
-Representam os objetos de negócio:
-
-- Beneficiario
-- Transacao
-- Doacao
-- Emprestimo
-- Peca
-
-## Persistência (DAO)
-
-Responsáveis pela leitura e escrita dos arquivos CSV:
-
-- GerenciadorArquivos
-- BeneficiarioDAO
-- DoacaoDAO
-- EmprestimoDAO
-
-## Views
-
-Responsáveis pela interação com o usuário:
-
-- Menu
-- Login
-- Main
-
-## Controle
-Responsável receber as entradas (inputs) do usuário e coordenar a comunicação entre modelos e DAOs; 
-
-- CadastroDoacao
-- CadastroEmprestimo
-
-## Utilitários e Serviços
-
-Responsável pelo processamento, filtragem e geração de indicadores estatísticos do sistema:
-
-- FiltraEstatisticas
-
----
-
-# 🛠️ Tecnologias Utilizadas
-
-- Java
-- Programação Orientada a Objetos (POO)
-- Java Collections Framework
-- Date/Time (LocalDate)
-- Arquivos CSV
-- Git
-- GitHub
-- Discord (reuniões da equipe)
-- UML para modelagem do sistema
-- Google Docs para escrita do artigo
-- phpMyAdmin e MySQL para estruturar o banco de dados para possível implementação futura
-
----
-
-# 📁 Estrutura do Projeto
-
-```text
-LojaSolidariaPPI/
-│
-├── Beneficiario.java
-├── BeneficiarioDAO.java
-├── CadastroDoacao.java
-├── CadastroEmprestimo.java
-├── Doacao.java
-├── DoacaoDAO.java
-├── Emprestimo.java
-├── EmprestimoDAO.java
-├── FiltraEstatisticas.java
-├── GerenciadorArquivos.java
-├── Login.java
-├── Main.java
-├── Menu.java
-├── Peca.java
-└── Transacao.java
-│
-├── Beneficiarios.csv
-├── Emprestimos.csv
-├── EstoqueDoacoes.csv
-├── EstoqueParaEmprestimos.csv
-│
-└── README.md
-```
-
----
-
-# 🚀 Como Executar
-
-## Pré-requisitos
-
-- Java JDK 17 ou superior
-- Git (opcional)
-
-### Clonando o projeto
-
-```bash
-git clone https://github.com/mateus02916-cloud/LojaSolidariaPPI.git
-```
-
-### Compilando
-
-```bash
-javac *.java
-```
-
-### Executando
-
-```bash
-java Main
-```
-
----
-
-# 📈 Evolução da Versão 1.0 para a Versão 2.0
-
-| Funcionalidade | v1.0 | v2.0 |
-|----------------|:---:|:---:|
-| Controle de estoque de doações| ✅ | ✅ |
-| Relatórios mensais | ✅ | ✅ |
-| Persistência em CSV | ✅ | ✅ |
-| Cadastro de beneficiários (p/ empréstimos) | ❌ | ✅ |
-| Controle de estoque para empréstimos | ❌ | ✅ |
-| Empréstimos | ❌ | ✅ |
-| Estatísticas | ❌ | ✅ |
-| Login | ✅ | ✅ |
-| Arquitetura DAO | ❌ | ✅ |
-| Modelagem UML | 🔃 | ✅ |
-| Persistência em banco relacional| 🔃 | 🔃 |
-| Interface gráfica | ❌ |
-# 🧪 Status do Pro
-
-✅ **Protótipo funcional desenvolvido**
-
-Até o momento foram concluídas as seguintes etapas:
-
-- Levantamento de requisitos;
-- Análise do problema;
-- Modelagem UML;
-- Desenvolvimento do protótipo funcional;
-- Implementação da persistência em arquivos CSV;
-- Implementação dos módulos de doações e empréstimos;
-- Implementação de relatórios e estatísticas.
-
-A arquitetura foi planejada para permitir futuras expansões, incluindo a migração para um banco de dados relacional.
-
----
-
-# 🔮 Trabalhos Futuros
-
-- Desenvolvimento de interface gráfica (JavaFX);
-- Migração para banco de dados MySQL;
-- Geração automática de relatórios em PDF;
-- Controle de usuários e níveis de permissão;
-- Cadastro dinâmico de categorias;
-- Evolução para uma arquitetura MVC.
-
----
-
-# 👥 Equipe
-
-Projeto desenvolvido em grupo por estudantes do curso de **Análise e Desenvolvimento de Sistemas do Instituto Federal Farroupilha – Campus Uruguaiana**, como atividade da **Prática Profissional Integrada (PPI)**.
-
-> Desenvolvido em parceria com a Loja Solidária Irmã Dulce, aplicando conhecimentos acadêmicos na solução de um problema real da comunidade.
-
----
-
-# 🤝 Agradecimentos
-
-Agradecemos à equipe da **Loja Solidária Irmã Dulce** pela colaboração durante o levantamento de requisitos, validação das funcionalidades e compartilhamento dos processos utilizados pela instituição.
-
----
-
-# 📌 Repositório
-
-🔗 **GitHub:**
-
-https://github.com/mateus02916-cloud/LojaSolidariaPPI
-
----
+Projeto desenvolvido em grupo por estudantes de ADS do IFFar, Campus Uruguaiana, como atividade da Prática Profissional Integrada. Agradecemos à equipe da **Loja Solidária Irmã Dulce** pela colaboração no levantamento de requisitos, na validação das funcionalidades e no compartilhamento da rotina de atendimento da loja.
