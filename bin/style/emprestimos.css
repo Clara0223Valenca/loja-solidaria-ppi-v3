@@ -6,27 +6,10 @@
     -fx-padding: 32 34;
 }
 
-.emprestimos .eyebrow {
-    -fx-text-fill: #8e4325;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-}
-
-.emprestimos .page-title {
-    -fx-text-fill: #54230f;
-    -fx-font-size: 32px;
-    -fx-font-weight: bold;
-}
-
-.emprestimos .page-subtitle, .emprestimos .section-subtitle, .emprestimos .summary-caption {
-    -fx-text-fill: #6a5143;
-    -fx-font-size: 14px;
-}
-
 .emprestimos .primary-button, .emprestimos .secondary-button {
     -fx-padding: 9 13;
-    -fx-min-height: 42;
-    -fx-font-size: 14px;
+    -fx-min-height: 44;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-background-radius: 10;
     -fx-border-radius: 10;
@@ -77,19 +60,13 @@
 
 .emprestimos .summary-title {
     -fx-text-fill: #624332;
-    -fx-font-size: 15px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .emprestimos .summary-number {
     -fx-text-fill: #54230f;
-    -fx-font-size: 31px;
-    -fx-font-weight: bold;
-}
-
-.emprestimos .section-title {
-    -fx-text-fill: #54230f;
-    -fx-font-size: 22px;
+    -fx-font-size: 30px;
     -fx-font-weight: bold;
 }
 
@@ -153,7 +130,7 @@
     -fx-border-color: #e8d7c9;
     -fx-border-width: 0 0 1 0;
 }
-.emprestimos .loans-table .secondary-button { -fx-min-height: 44; -fx-font-size: 14px; -fx-padding: 4 8; }
+.emprestimos .loans-table .secondary-button { -fx-min-height: 44; -fx-padding: 4 8; }
 
 .emprestimos .aviso {
     -fx-background-color: #fff3e6;
@@ -163,11 +140,6 @@
 }
 
 .emprestimos .erro { -fx-text-fill: #8e251c; -fx-font-weight: bold; }
-
-.painel:amplo .emprestimos .margens-emprestimos { -fx-padding: 76 34 60; }
-.painel:amplo .emprestimos .page-title { -fx-font-size: 47px; }
-.painel:amplo .emprestimos .section-title { -fx-font-size: 32px; }
-.painel:amplo .emprestimos .summary-number { -fx-font-size: 40px; }
 
 .emprestimos .abas-emprestimos > .tab-header-area { -fx-padding: 0; }
 .emprestimos .abas-emprestimos .tab-header-background {
@@ -189,3 +161,15 @@
     -fx-text-fill: #54230f;
 }
 .emprestimos .conteudo-aba-emprestimos { -fx-padding: 12 0 2; }
+
+.painel:amplo .emprestimos .margens-emprestimos { -fx-padding: 76 34 60; }
+.painel:amplo .emprestimos .summary-title { -fx-font-size: 22px; }
+.painel:amplo .emprestimos .summary-number { -fx-font-size: 42px; }
+.painel:amplo .emprestimos .abas-emprestimos .tab { -fx-padding: 10 24; }
+.painel:amplo .emprestimos .abas-emprestimos .tab-label { -fx-font-size: 20px; }
+.painel:amplo .emprestimos .primary-button,
+.painel:amplo .emprestimos .secondary-button { -fx-font-size: 22px; }
+.painel:amplo .emprestimos .loans-table .secondary-button,
+.painel:amplo .emprestimos .text-field,
+.painel:amplo .emprestimos .combo-box-base,
+.painel:amplo .emprestimos .loans-table { -fx-font-size: 17px; }
