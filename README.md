@@ -94,7 +94,7 @@ Em uma instalação existente, o inicializador verifica se são necessários aju
 - [`src/controller`](src/controller/) — Eventos da interface, validação dos formulários, atualização das telas e geração dos relatórios.
 - [`src/model`](src/model/) — Entidades de domínio como doação, empréstimo e beneficiário.
 - [`src/model/dao`](src/model/dao/) — Consultas e gravações no banco por meio do JDBC.
-- [`legado-console`](legado-console/) — Código da versão anterior em terminal.
+
 
 ## Equipe e agradecimentos
 
